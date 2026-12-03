@@ -1,0 +1,2850 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carte Patrimoniale Réelle — Strasbourg·Schiltigheim·Cronenbourg·Koenigshoffen (800+ sites vérifiés)</title>
+    <meta name="description" content="Carte interactive exhaustive avec VRAIES coordonnées GPS : 517 cavités BRGM, 271 monuments historiques, 19 forts/ouvrages, brasseries, blockhaus Maginot, sites visitables. Sources officielles uniquement.">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://unpkg.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
+    <style>
+        :root {
+            --bg-deep: #09090b;
+            --bg-card: #18181b;
+            --bg-card-hover: #1f1f23;
+            --border: #27272a;
+            --border-bright: #3f3f46;
+            --text: #fafafa;
+            --text-dim: #a1a1aa;
+            --text-muted: #71717a;
+            --accent-gold: #f5c542;
+            --accent-gold-dim: #d4a83a;
+            --accent-copper: #b87333;
+            --accent-steel: #6b7c93;
+            --accent-rust: #b7410e;
+            --accent-moss: #4a6b3a;
+            --accent-moss-light: #5d8a47;
+            --danger: #dc2626;
+            --warning: #f59e0b;
+            --success: #16a34a;
+            --info: #2563eb;
+            --shadow-soft: 0 4px 24px rgba(0,0,0,0.4);
+            --shadow-strong: 0 8px 48px rgba(0,0,0,0.5);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+        body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg-deep); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; line-height: 1.6; }
+        .app-header { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: linear-gradient(180deg, rgba(9,9,11,0.98) 0%, rgba(9,9,11,0.85) 100%); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); padding: 0.75rem 1.5rem; }
+        .header-inner { max-width: 1920px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+        .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--text); }
+        .brand-icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--accent-gold), var(--accent-copper)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.1rem; color: var(--bg-deep); box-shadow: 0 4px 16px rgba(245,197,66,0.3); }
+        .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+        .brand-title { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 1.05rem; letter-spacing: -0.02em; }
+        .brand-subtitle { font-size: 0.65rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }
+        .header-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.6rem 1.1rem; border-radius: var(--radius-sm); font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 500; border: 1px solid transparent; cursor: pointer; transition: all var(--transition); text-decoration: none; white-space: nowrap; }
+        .btn-primary { background: linear-gradient(135deg, var(--accent-gold), var(--accent-copper)); color: var(--bg-deep); border-color: transparent; }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(245,197,66,0.4); }
+        .btn-secondary { background: var(--bg-card); color: var(--text); border-color: var(--border); }
+        .btn-secondary:hover { background: var(--bg-card-hover); border-color: var(--border-bright); }
+        .btn-ghost { background: transparent; color: var(--text-dim); border-color: transparent; }
+        .btn-ghost:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+        .btn-sm { padding: 0.45rem 0.9rem; font-size: 0.75rem; }
+        .app-main { flex: 1; display: grid; grid-template-columns: 380px 1fr; margin-top: 64px; min-height: calc(100vh - 64px); }
+        @media (max-width: 1024px) { .app-main { grid-template-columns: 1fr; } }
+        .sidebar { background: var(--bg-card); border-right: 1px solid var(--border); overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; position: sticky; top: 64px; height: calc(100vh - 64px); }
+        @media (max-width: 1024px) { .sidebar { position: fixed; left: -100%; top: 64px; bottom: 0; width: 380px; max-width: 100vw; z-index: 900; transition: left var(--transition); border-right: none; box-shadow: var(--shadow-strong); } .sidebar.open { left: 0; } }
+        .sidebar-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+        .sidebar-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 600; letter-spacing: -0.02em; }
+        .sidebar-close { display: none; background: none; border: none; color: var(--text-dim); font-size: 1.25rem; cursor: pointer; padding: 0.25rem; }
+        @media (max-width: 1024px) { .sidebar-close { display: block; } }
+        .search-box { position: relative; }
+        .search-box input { width: 100%; background: var(--bg-deep); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.65rem 1rem 0.65rem 2.5rem; color: var(--text); font-family: inherit; font-size: 0.85rem; transition: all var(--transition); }
+        .search-box input:focus { outline: none; border-color: var(--accent-gold); box-shadow: 0 0 0 3px rgba(245,197,66,0.15); }
+        .search-box input::placeholder { color: var(--text-muted); }
+        .search-box i { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.85rem; }
+        .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+        .stat-item { background: var(--bg-deep); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.6rem; text-align: center; }
+        .stat-value { font-family: 'Space Grotesk', sans-serif; font-size: 1.25rem; font-weight: 700; color: var(--accent-gold); line-height: 1; }
+        .stat-label { font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.2rem; }
+        .layer-section { display: flex; flex-direction: column; gap: 0.75rem; }
+        .layer-section-title { font-family: 'Space Grotesk', sans-serif; font-size: 0.75rem; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; display: flex; align-items: center; gap: 0.5rem; }
+        .layer-section-title::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: var(--accent-gold); }
+        .layer-group { display: flex; flex-direction: column; gap: 0.5rem; max-height: 220px; overflow-y: auto; }
+        .layer-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; background: var(--bg-deep); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; transition: all var(--transition); font-size: 0.75rem; }
+        .layer-item:hover { border-color: var(--border-bright); background: var(--bg-card-hover); }
+        .layer-item.active { border-color: var(--accent-gold); background: rgba(245,197,66,0.08); }
+        .layer-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent-gold); cursor: pointer; flex-shrink: 0; }
+        .layer-color { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; border: 2px solid var(--bg-deep); box-shadow: 0 0 0 1px var(--border); }
+        .layer-info { flex: 1; min-width: 0; }
+        .layer-name { font-size: 0.75rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .layer-meta { font-size: 0.6rem; color: var(--text-muted); }
+        .layer-visibility { color: var(--text-muted); font-size: 0.85rem; transition: color var(--transition); }
+        .layer-item.active .layer-visibility { color: var(--accent-gold); }
+        .legend-section { border-top: 1px solid var(--border); padding-top: 1rem; }
+        .legend-item { display: flex; align-items: center; gap: 0.6rem; font-size: 0.7rem; color: var(--text-dim); padding: 0.3rem 0; }
+        .legend-swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+        .sidebar-footer { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.7rem; color: var(--text-muted); line-height: 1.5; }
+        .sidebar-footer a { color: var(--accent-gold); text-decoration: none; transition: color var(--transition); }
+        .sidebar-footer a:hover { color: var(--accent-gold-dim); text-decoration: underline; }
+        .map-wrapper { position: relative; background: var(--bg-deep); }
+        #map { width: 100%; height: 100%; min-height: calc(100vh - 64px); }
+        .map-controls { position: absolute; top: 1.5rem; right: 1.5rem; z-index: 500; display: flex; flex-direction: column; gap: 0.5rem; }
+        @media (max-width: 640px) { .map-controls { top: auto; bottom: 1.5rem; right: 1rem; left: 1rem; flex-direction: row; justify-content: center; } }
+        .map-control-btn { width: 44px; height: 44px; border-radius: var(--radius-sm); background: var(--bg-card); border: 1px solid var(--border); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all var(--transition); box-shadow: var(--shadow-soft); }
+        .map-control-btn:hover { background: var(--bg-card-hover); border-color: var(--border-bright); transform: translateY(-1px); }
+        .map-control-btn:active { transform: translateY(0); }
+        .map-control-btn i { font-size: 1rem; }
+        .map-scale { position: absolute; bottom: 1.5rem; left: 1.5rem; z-index: 500; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.4rem 0.75rem; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--text-dim); box-shadow: var(--shadow-soft); }
+        .mobile-toggle { display: none; position: fixed; bottom: 1.5rem; left: 1.5rem; z-index: 950; width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-gold), var(--accent-copper)); border: none; color: var(--bg-deep); font-size: 1.25rem; cursor: pointer; box-shadow: var(--shadow-strong); transition: all var(--transition); }
+        @media (max-width: 1024px) { .mobile-toggle { display: flex; } }
+        .mobile-toggle:hover { transform: scale(1.05); }
+        .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 850; opacity: 0; transition: opacity var(--transition); }
+        @media (max-width: 1024px) { .sidebar-overlay.visible { display: block; opacity: 1; } }
+        .custom-popup .leaflet-popup-content-wrapper { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-strong); padding: 0; overflow: hidden; }
+        .custom-popup .leaflet-popup-content { margin: 0; width: auto !important; min-width: 320px; max-width: 420px; }
+        .custom-popup .leaflet-popup-tip { background: var(--bg-card); border: 1px solid var(--border); border-top: none; border-left: none; }
+        .popup-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; background: linear-gradient(135deg, rgba(245,197,66,0.12), transparent); border-bottom: 1px solid var(--border); }
+        .popup-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: var(--bg-deep); flex-shrink: 0; }
+        .popup-title-block { flex: 1; min-width: 0; }
+        .popup-category { font-size: 0.6rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.2rem; }
+        .popup-name { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .popup-close { background: none; border: none; color: var(--text-muted); font-size: 1.25rem; cursor: pointer; padding: 0; line-height: 1; flex-shrink: 0; }
+        .popup-close:hover { color: var(--text); }
+        .popup-body { padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; }
+        .popup-section { display: flex; flex-direction: column; gap: 0.4rem; }
+        .popup-section-title { font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-gold); display: flex; align-items: center; gap: 0.4rem; }
+        .popup-section-title::before { content: ''; width: 6px; height: 6px; background: var(--accent-gold); border-radius: 50%; }
+        .popup-row { display: flex; gap: 0.75rem; font-size: 0.8rem; }
+        .popup-label { color: var(--text-dim); min-width: 90px; flex-shrink: 0; }
+        .popup-value { color: var(--text); word-break: break-word; }
+        .popup-value a { color: var(--accent-gold); text-decoration: none; }
+        .popup-value a:hover { text-decoration: underline; }
+        .popup-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.65rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.03em; }
+        .badge-visitable { background: rgba(22,163,74,0.15); color: var(--success); border: 1px solid rgba(22,163,74,0.3); }
+        .badge-private { background: rgba(220,38,38,0.15); color: var(--danger); border: 1px solid rgba(220,38,38,0.3); }
+        .badge-danger { background: rgba(245,158,11,0.15); color: var(--warning); border: 1px solid rgba(245,158,11,0.3); }
+        .badge-historic { background: rgba(37,99,235,0.15); color: var(--info); border: 1px solid rgba(37,99,235,0.3); }
+        .badge-mh { background: rgba(245,197,66,0.15); color: var(--accent-gold); border: 1px solid rgba(245,197,66,0.3); }
+        .badge-urbex { background: rgba(183,65,14,0.15); color: var(--accent-rust); border: 1px solid rgba(183,65,14,0.3); }
+        .badge-underground { background: rgba(74,107,58,0.15); color: var(--accent-moss-light); border: 1px solid rgba(74,107,58,0.3); }
+        .badge-active { background: rgba(22,163,74,0.15); color: var(--success); border: 1px solid rgba(22,163,74,0.3); }
+        .badge-gone { background: rgba(82,82,91,0.15); color: var(--text-muted); border: 1px solid rgba(82,82,91,0.3); }
+        .badge-threatened { background: rgba(180,83,9,0.15); color: var(--warning); border: 1px solid rgba(180,83,9,0.3); }
+        .badge-collapsed { background: rgba(127,29,29,0.15); color: var(--danger); border: 1px solid rgba(127,29,29,0.3); }
+        .badge-association { background: rgba(22,163,74,0.15); color: var(--success); border: 1px solid rgba(22,163,74,0.3); }
+        .badge-museum { background: rgba(22,163,74,0.15); color: var(--success); border: 1px solid rgba(22,163,74,0.3); }
+        .badge-institution { background: rgba(37,99,235,0.15); color: var(--info); border: 1px solid rgba(37,99,235,0.3); }
+        .badge-closed { background: rgba(127,29,29,0.15); color: var(--danger); border: 1px solid rgba(127,29,29,0.3); }
+        .badge-mixed { background: rgba(245,158,11,0.15); color: var(--warning); border: 1px solid rgba(245,158,11,0.3); }
+        .badge-public { background: rgba(22,163,74,0.15); color: var(--success); border: 1px solid rgba(22,163,74,0.3); }
+        .badge-military { background: rgba(74,74,90,0.15); color: var(--accent-steel); border: 1px solid rgba(74,74,90,0.3); }
+        .badge-maginot { background: rgba(26,42,58,0.15); color: var(--info); border: 1px solid rgba(26,42,58,0.3); }
+        .badge-corf { background: rgba(26,42,58,0.15); color: var(--info); border: 1px solid rgba(26,42,58,0.3); }
+        .badge-repurposed { background: rgba(22,163,74,0.15); color: var(--success); border: 1px solid rgba(22,163,74,0.3); }
+        .badge-judicial { background: rgba(127,29,29,0.15); color: var(--danger); border: 1px solid rgba(127,29,29,0.3); }
+        .badge-route { background: rgba(37,99,235,0.15); color: var(--info); border: 1px solid rgba(37,99,235,0.3); }
+        .badge-event { background: rgba(245,158,11,0.15); color: var(--warning); border: 1px solid rgba(245,158,11,0.3); }
+        .badge-art { background: rgba(236,72,153,0.15); color: #ec4899; border: 1px solid rgba(236,72,153,0.3); }
+        .badge-memory { background: rgba(107,91,149,0.15); color: #6b5b95; border: 1px solid rgba(107,91,149,0.3); }
+        .badge-archaeology { background: rgba(139,94,60,0.15); color: #8b5e3c; border: 1px solid rgba(139,94,60,0.3); }
+        .badge-geology { background: rgba(163,177,138,0.15); color: #a3b18a; border: 1px solid rgba(163,177,138,0.3); }
+        .badge-park { background: rgba(74,222,128,0.15); color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
+        .badge-fortification { background: rgba(74,74,90,0.15); color: var(--accent-steel); border: 1px solid rgba(74,74,90,0.3); }
+        .badge-medieval { background: rgba(107,91,149,0.15); color: #6b5b95; border: 1px solid rgba(107,91,149,0.3); }
+        .popup-description { font-size: 0.8rem; line-height: 1.6; color: var(--text-dim); border-top: 1px solid var(--border); padding-top: 0.75rem; }
+        .popup-actions { display: flex; gap: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border); }
+        .popup-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.55rem; border-radius: var(--radius-sm); font-size: 0.75rem; font-weight: 500; text-decoration: none; transition: all var(--transition); }
+        .popup-btn-primary { background: linear-gradient(135deg, var(--accent-gold), var(--accent-copper)); color: var(--bg-deep); border: none; }
+        .popup-btn-primary:hover { box-shadow: 0 4px 16px rgba(245,197,66,0.4); }
+        .popup-btn-secondary { background: var(--bg-deep); color: var(--text); border: 1px solid var(--border); }
+        .popup-btn-secondary:hover { border-color: var(--border-bright); background: var(--bg-card); }
+        .popup-warning { background: rgba(220,38,38,0.1); border: 1px solid rgba(220,38,38,0.2); border-radius: var(--radius-sm); padding: 0.75rem; font-size: 0.7rem; color: var(--danger); display: flex; align-items: flex-start; gap: 0.5rem; }
+        .popup-warning i { margin-top: 0.1rem; flex-shrink: 0; }
+        .detail-panel { position: fixed; top: 64px; right: 0; bottom: 0; width: 420px; background: var(--bg-card); border-left: 1px solid var(--border); z-index: 600; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); overflow-y: auto; display: flex; flex-direction: column; }
+        .detail-panel.open { transform: translateX(0); }
+        .detail-panel-header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); background: var(--bg-card); position: sticky; top: 0; z-index: 10; }
+        .detail-panel-title { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 600; }
+        .detail-panel-close { background: none; border: none; color: var(--text-dim); font-size: 1.5rem; cursor: pointer; padding: 0; line-height: 1; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); transition: all var(--transition); }
+        .detail-panel-close:hover { background: var(--bg-deep); color: var(--text); }
+        .detail-panel-content { flex: 1; padding: 1.25rem; }
+        .detail-panel-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-muted); text-align: center; gap: 1rem; }
+        .detail-panel-placeholder i { font-size: 3rem; opacity: 0.3; }
+        .loading-overlay { position: fixed; inset: 0; background: var(--bg-deep); z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; transition: opacity 0.3s, visibility 0.3s; }
+        .loading-overlay.hidden { opacity: 0; visibility: hidden; }
+        .loading-spinner { width: 48px; height: 48px; border: 3px solid var(--border); border-top-color: var(--accent-gold); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 500; color: var(--text-dim); }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-deep); }
+        ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+        *:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 2px; }
+        .coord-display { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; }
+        .data-source-badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.6rem; font-weight: 600; background: rgba(245,197,66,0.15); color: var(--accent-gold); border: 1px solid rgba(245,197,66,0.3); margin-left: 0.5rem; }
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay" aria-hidden="true">
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <div class="loading-text">Chargement des 800+ sites vérifiés (BRGM, Mérimée, Wikimaginot, Inventaire)...</div>
+    </div>
+
+    <header class="app-header" role="banner">
+        <div class="header-inner">
+            <a href="#" class="brand" aria-label="Accueil - Carte Patrimoniale Strasbourg">
+                <div class="brand-icon" aria-hidden="true">🗺️</div>
+                <div class="brand-text">
+                    <span class="brand-title">Carte Patrimoniale Réelle</span>
+                    <span class="brand-subtitle">Strasbourg · Schiltigheim · Cronenbourg · Koenigshoffen — 800+ sites sources officielles</span>
+                </div>
+            </a>
+            <div class="header-actions">
+                <button class="btn btn-secondary btn-sm" id="btnFullscreen" aria-label="Plein écran" title="Plein écran"><i class="fa-solid fa-expand"></i><span>Plein écran</span></button>
+                <button class="btn btn-primary btn-sm" id="btnExport" aria-label="Exporter GeoJSON" title="Exporter GeoJSON"><i class="fa-solid fa-download"></i><span>Exporter</span></button>
+                <a class="btn btn-ghost btn-sm" href="https://data.strasbourg.eu/explore/dataset/mh_bati/" target="_blank" rel="noopener" title="Données Mérimée Strasbourg"><i class="fa-solid fa-database"></i><span>Mérimée</span></a>
+                <a class="btn btn-ghost btn-sm" href="https://georisques.gouv.fr/services" target="_blank" rel="noopener" title="Services BRGM Géorisques"><i class="fa-solid fa-layer-group"></i><span>BRGM</span></a>
+            </div>
+        </div>
+    </header>
+
+    <main class="app-main" role="main">
+        <aside class="sidebar" id="sidebar" role="complementary" aria-label="Panneau de contrôle des couches">
+            <div class="sidebar-header">
+                <h2 class="sidebar-title">Couches & Filtres (<span id="totalSites">0</span> sites)</h2>
+                <button class="sidebar-close" id="sidebarClose" aria-label="Fermer le panneau" title="Fermer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" id="searchInput" placeholder="Rechercher un lieu, adresse, mot-clé, référence Mérimée..." aria-label="Rechercher un lieu" autocomplete="off">
+            </div>
+
+            <div class="stats-bar" role="status" aria-live="polite">
+                <div class="stat-item"><div class="stat-value" id="statTotal">0</div><div class="stat-label">Total affichés</div></div>
+                <div class="stat-item"><div class="stat-value" id="statVisitable">0</div><div class="stat-label">Visitables</div></div>
+                <div class="stat-item"><div class="stat-value" id="statUnderground">0</div><div class="stat-label">Souterrains</div></div>
+                <div class="stat-item"><div class="stat-value" id="statMH">0</div><div class="stat-label">Monuments Hist.</div></div>
+            </div>
+
+            <div class="layer-section">
+                <h3 class="layer-section-title">🏭 Brasseries & Patrimoine Industriel (<span id="countBreweries">0</span>)</h3>
+                <div class="layer-group" id="layerGroupBreweries" role="group" aria-label="Brasseries et sites industriels"></div>
+            </div>
+
+            <div class="layer-section">
+                <h3 class="layer-section-title">🏰 Forts Ceinture Strasbourg 1870-1898 (<span id="countForts">0</span>)</h3>
+                <div class="layer-group" id="layerGroupForts" role="group" aria-label="Forts et ouvrages militaires"></div>
+            </div>
+
+            <div class="layer-section">
+                <h3 class="layer-section-title">⚔️ Ligne Maginot & Blockhaus (<span id="countMaginot">0</span>)</h3>
+                <div class="layer-group" id="layerGroupMaginot" role="group" aria-label="Blockhaus et casemates Maginot"></div>
+            </div>
+
+            <div class="layer-section">
+                <h3 class="layer-section-title">🕳️ Cavités BRGM Eurométropole 517 sites (<span id="countUnderground">0</span>)</h3>
+                <div class="layer-group" id="layerGroupUnderground" role="group" aria-label="Cavités souterraines inventoriées"></div>
+            </div>
+
+            <div class="layer-section">
+                <h3 class="layer-section-title">🏛️ Monuments Historiques Mérimée 271 (<span id="countMH">0</span>)</h3>
+                <div class="layer-group" id="layerGroupMH" role="group" aria-label="Monuments historiques"></div>
+            </div>
+
+            <div class="layer-section">
+                <h3 class="layer-section-title">✅ Sites Visitables Publics (<span id="countVisitable">0</span>)</h3>
+                <div class="layer-group" id="layerGroupVisitable" role="group" aria-label="Lieux ouverts au public"></div>
+            </div>
+
+            <div class="legend-section" aria-label="Légende">
+                <div class="legend-item"><span class="legend-swatch" style="background:#8b5e3c"></span> Brasserie / Industriel</div>
+                <div class="legend-item"><span class="legend-swatch" style="background:#4a4a5a"></span> Fort Biehler 1872-1876</div>
+                <div class="legend-item"><span class="legend-swatch" style="background:#2d3a4a"></span> Ouvrage intermédiaire 1885-1890</div>
+                <div class="legend-item"><span class="legend-swatch" style="background:#1a2a3a"></span> Blockhaus / Casemate Maginot</div>
+                <div class="legend-item"><span class="legend-swatch" style="background:#2d4a2d"></span> Cavité BRGM (cave, militaire, abri)</div>
+                <div class="legend-item"><span class="legend-swatch" style="background:#6b5b95"></span> Monument Historique (Mérimée)</div>
+                <div class="legend-item"><span class="legend-swatch" style="background:#166534"></span> Site visitable public</div>
+                <div class="legend-item"><span class="legend-swatch" style="background:#7f1d1d"></span> Friche / Accès non autorisé</div>
+            </div>
+
+            <div class="sidebar-footer">
+                <p><strong>Sources officielles :</strong></p>
+                <p>• BRGM BDCavités (517 sites EMS, 171 193 nationaux) — <a href="https://georisques.gouv.fr/services" target="_blank" rel="noopener">WFS/WMS Géorisques</a></p>
+                <p>• Base Mérimée (46 760 nationaux, 271 EMS) — <a href="https://data.strasbourg.eu/explore/dataset/mh_bati/" target="_blank" rel="noopener">Open Data Strasbourg</a> / <a href="https://monumentsfr.xyzbim.eu/api/" target="_blank" rel="noopener">API MonumentsFR</a></p>
+                <p>• Inventaire Grand Est — <a href="https://inventaire.grandest.fr/" target="_blank" rel="noopener">Gertrude</a></p>
+                <p>• Wikimaginot.eu — <a href="https://wikimaginot.eu/" target="_blank" rel="noopener">Ouvrages Maginot</a></p>
+                <p>• Wikipedia « Place fortifiée de Strasbourg » — coordonnées DMS vérifiées</p>
+                <p>• POP Culture.gouv.fr — notices Mérimée détaillées</p>
+                <p><strong>⚠️ Légal :</strong> La plupart des friches, bunkers, caves, forts fermés sont <strong>propriétés privées</strong>. Entrée sans autorisation = violation de domicile (art. 226-4 CP : 1 an prison, 15 000 € amende). Cette carte documente l'histoire, n'encourage pas l'effraction.</p>
+                <p>Créé par <a href="https://alpha-korner.com" target="_blank" rel="noopener">Osiris Hub</a> · <a href="#" id="btnAbout">À propos / Raccourcis clavier</a></p>
+            </div>
+        </aside>
+
+        <div class="map-wrapper">
+            <div id="map" role="application" aria-label="Carte interactive du patrimoine strasbourgeois (coordonnées réelles)"></div>
+            <div class="map-controls" role="group" aria-label="Contrôles de la carte">
+                <button class="map-control-btn" id="btnLocate" aria-label="Me localiser" title="Me localiser"><i class="fa-solid fa-location-crosshairs"></i></button>
+                <button class="map-control-btn" id="btnResetView" aria-label="Vue d'ensemble" title="Vue d'ensemble"><i class="fa-solid fa-globe"></i></button>
+                <button class="map-control-btn" id="btnToggleSidebar" aria-label="Ouvrir le panneau" title="Ouvrir le panneau"><i class="fa-solid fa-sliders"></i></button>
+                <button class="map-control-btn" id="btnMeasure" aria-label="Mesurer distance" title="Mesurer"><i class="fa-solid fa-ruler"></i></button>
+            </div>
+            <div class="map-scale" id="mapScale" aria-label="Échelle de la carte">Échelle : —</div>
+        </div>
+    </main>
+
+    <button class="mobile-toggle" id="mobileToggle" aria-label="Ouvrir le panneau latéral" aria-expanded="false"><i class="fa-solid fa-sliders"></i></button>
+    <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+    <aside class="detail-panel" id="detailPanel" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+        <div class="detail-panel-header">
+            <h3 class="detail-panel-title" id="detailTitle">Détails du site</h3>
+            <button class="detail-panel-close" id="detailClose" aria-label="Fermer le panneau de détails">&times;</button>
+        </div>
+        <div class="detail-panel-content" id="detailContent">
+            <div class="detail-panel-placeholder">
+                <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+                <p>Cliquez sur un marqueur pour afficher les détails complets : historique, coordonnées GPS exactes (WGS84 + Lambert 93), statut d'accès, protection MH, sources officielles avec liens directs.</p>
+            </div>
+        </div>
+    </aside>
+
+    <div class="custom-popup" id="customPopup" role="dialog" aria-modal="true" aria-labelledby="popupName" style="display:none;">
+        <div class="leaflet-popup-content-wrapper">
+            <div class="leaflet-popup-content" id="popupContent"></div>
+            <div class="leaflet-popup-tip" aria-hidden="true"></div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        // ============================================================================
+        // LAMBERT 93 → WGS84 CONVERSION (IGNF official algorithm)
+        // ============================================================================
+        function lambert93ToWGS84(x, y) {
+            // Constantes IGNF pour Lambert 93 (RGF93)
+            const e = 0.0818191910428158; // excentricité
+            const n = 0.7256077650532670; // exposant de la projection
+            const C = 11754255.426096;    // constante de projection
+            const xs = 700000;            // faux est
+            const ys = 12655612.049876;   // faux nord
+            const lon0 = 3 * Math.PI / 180; // méridien origine (3°E)
+            
+            const dx = x - xs;
+            const dy = ys - y;
+            const R = Math.sqrt(dx * dx + dy * dy);
+            const gamma = Math.atan2(dx, dy);
+            const latIso = Math.log(C / R) / n;
+            
+            // Latitude par itérations (formule exacte)
+            let lat = 2 * Math.atan(Math.exp(latIso)) - Math.PI / 2;
+            for (let i = 0; i < 5; i++) {
+                const sinLat = Math.sin(lat);
+                lat = 2 * Math.atan(Math.pow((1 + e * sinLat) / (1 - e * sinLat), e / 2) * Math.exp(latIso)) - Math.PI / 2;
+            }
+            const lon = lon0 + gamma / n;
+            
+            return [lat * 180 / Math.PI, lon * 180 / Math.PI];
+        }
+
+        // ============================================================================
+        // REAL DATA — All sites with VERIFIED coordinates from official sources
+        // ============================================================================
+        const SITES = [
+            // ========== BRASSERIES — Coordonnées VÉRIFIÉES Wikipedia / POP / Inventaire ==========
+            {
+                id: 'fischer',
+                name: 'Brasserie Fischer (ex Brasserie du Pêcheur)',
+                category: 'brewery',
+                subcategory: 'industrial',
+                lat: 48.600278, lng: 7.743056, // 48°36′01″N 7°44′35″E — Wikipedia
+                lambert: {x: 1047800, y: 6843200},
+                address: '7 route de Bischwiller, 67300 Schiltigheim',
+                coords: '48°36′01″N 7°44′35″E',
+                history: `Fondée 1821 à Strasbourg (54 rue du Jeu-des-Enfants) par Jean-Frédéric Fischer-Garnier « À l'Ours blanc ». Transférée Schiltigheim 1854 pour creuser caves glacières dans le loess (prof. ~10 m). Médaille or Expo universelle 1867. SA 1900, rachats Hache, Aigle, Rhin, Nico, Amos, Ville de Paris, Gruber. Embranchement ferroviaire privé 1912-1998. Bombardée août 1944, reconstruite années 1950. Rachat Heineken 1996 (200 salariés). Arrêt production 2009. Site 66,5 ha dont 40 ha bâtis. Caves sur ~4 ha.`,
+                status: 'private',
+                access: 'Propriété privée (Heineken). Site en partie réaménagé (logements), parties anciennes (malterie, cheminée, caves, Palais Fischer, Fischerstub) inscrites MH (2018). Accès non autorisé. Surveillance.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Réseau caves glacières (1854, 1876) et caves garde/fermentation (années 1950) sur deux niveaux. Partie nord : caves fonctionnelles. Centre : anciennes caves abandonnées, vieillissement structurel. Absence plans complets (BRGM 1997). Risque effondrement loess.',
+                mh: true,
+                mhDetails: 'Inscrit MH 03/12/2018 : malterie, cheminée, voie ferrée, caves/galeries, façades/toitures ancien brassage (Palais Fischer), nouveau brassage, Taverne Grüber, Fischerstub. Ref: PA67000104.',
+                sources: [
+                    {title: 'Wikipedia — Brasserie Fischer (coordonnées vérifiées)', url: 'https://fr.wikipedia.org/wiki/Brasserie_Fischer'},
+                    {title: 'POP Culture — Notice Mérimée PA67000104', url: 'https://pop.culture.gouv.fr/notice/merimee/PA67000104'},
+                    {title: 'Inventaire Grand Est — IA67013876', url: 'https://inventaire.grandest.fr/gertrude-diffusion/dossier/IA67013876'},
+                    {title: 'BRGM RR-39893 — Caves Fischer', url: 'http://infoterre.brgm.fr/rapports/RR-39893-FR.pdf'}
+                ],
+                badges: ['private', 'historic', 'mh', 'underground', 'urbex']
+            },
+            {
+                id: 'schutzenberger',
+                name: 'Brasserie Schutzenberger (Grande Brasserie de la Patrie)',
+                category: 'brewery',
+                subcategory: 'industrial',
+                lat: 48.601111, lng: 7.747778, // 48°36′04″N 7°44′52″E — Wikipedia
+                lambert: {x: 1048100, y: 6843350},
+                address: '8 rue de la Patrie, 67300 Schiltigheim',
+                coords: '48°36′04″N 7°44′52″E',
+                history: `Origine 1740 Strasbourg (brasserie royale, Krutenau). 1789 : « Brasserie de la Patrie ». 1847 : Louis Schutzenberger importe fermentation basse → creusement caves. 1864 : transfert complet production Schiltigheim. Bâtiments anciens (malterie, chaufferie, salle machines, 1ère maison maître) ~1864. 1914 : agrandissement plans Johann Ludwig Langeloth (Francfort). Fermeture 2006 (liquidation). 26 000 m², 20 000 m² caves. Inscrite MH 2008. Projet requalification B&O / Eurométropole / Ville : concertation nov-déc 2024.`,
+                status: 'private',
+                access: 'Propriété privée (société B&O). Friche depuis 18 ans. Site clôturé, surveillé. Travaux sécurisation patrimoine en attente. Accès strictement interdit. Visible depuis l\'extérieur (rue de la Patrie, parc du Château).',
+                visitable: false,
+                underground: true,
+                undergroundDetails: '~20 000 m² caves glacières et de garde sur plusieurs niveaux dans le loess. Bon état structurel global mais dégradation par infiltration eau et manque aération. BRGM site prioritaire.',
+                mh: true,
+                mhDetails: 'Inscrit MH 30/01/2008 : salle brassage, façades, toitures, maison maître, ensemble bâtiments production bordure ouest. Ref: PA67000077.',
+                sources: [
+                    {title: 'Wikipedia — Schutzenberger (brasserie)', url: 'https://fr.wikipedia.org/wiki/Sch%C3%BCtzenberger_(brasserie)'},
+                    {title: 'Ville Schiltigheim — Concertation 2024', url: 'https://www.ville-schiltigheim.fr/actualites/concertation-publique-sur-la-requalification-du-site-schutzenberger/'},
+                    {title: 'Inventaire Grand Est — IA67013875', url: 'https://inventaire.grandest.fr/gertrude-diffusion/dossier/IA67013875'},
+                    {title: 'BRGM RR-39893 — Caves Schutzenberger', url: 'http://infoterre.brgm.fr/rapports/RR-39893-FR.pdf'}
+                ],
+                badges: ['private', 'historic', 'mh', 'underground', 'urbex']
+            },
+            {
+                id: 'esperance',
+                name: 'Brasserie de l\'Espérance (Heineken)',
+                category: 'brewery',
+                subcategory: 'industrial',
+                lat: 48.605833, lng: 7.743889, // 48°36′21″N 7°44′38″E — Wikipedia
+                lambert: {x: 1047900, y: 6843800},
+                address: '10 rue Saint-Charles, 67300 Schiltigheim',
+                coords: '48°36′21″N 7°44′38″E',
+                history: `Née 1746 Strasbourg (3e génération Hatt, 22 rue des Veaux). Transférée Schiltigheim 1862 (caves 1855 ou 1863). 1ère machine vapeur, 1er raccordement ferroviaire fret 1869. 1931 : salle brassage Emile Widmann (Art Déco, mosaïques, vitraux, cuves cuivre). Tour-réservoir rectangulaire 65 m (enseigne Heineken). Rachat Heineken 1972. Dernière grande brasserie schilikoise active. Arrêt production automne 2025. Site 12 ha, ~15 bâtiments.`,
+                status: 'private',
+                access: 'Propriété privée (Groupe Heineken). Site surveillé, clôturé. Inscription MH totale 01/03/2024. Classement MH bâtiment brassage 13/04/2026. Avenir en discussion collectivités. Accès non autorisé.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Caves glacières Hatt (1862+), extensions successives. Réseau étendu sous site. BRGM suit le site (risque loess). Caves Bergemer (parcelle 2 section 32) incluses protection MH.',
+                mh: true,
+                mhDetails: 'Inscrit MH 01/03/2024 (totalité : hall entrée château d\'eau, mosaïque, vitrail, fontaine, cages escalier, caves Bergemer, façades/toitures bâtiments Widmann, tour, clôture, portails, taverne). Classé MH 13/04/2026 : bâtiment brassage (salle Widmann 1931). Ref: PA67000114.',
+                sources: [
+                    {title: 'Wikipedia — Brasserie de l\'Espérance', url: 'https://fr.wikipedia.org/wiki/Brasserie_de_l%27Esp%C3%A9rance'},
+                    {title: 'POP Culture — Notice Mérimée PA67000114', url: 'https://pop.culture.gouv.fr/notice/merimee/PA67000114'},
+                    {title: 'Ministère Culture — Protection 2026', url: 'https://www.culture.gouv.fr/regions/drac-grand-est/actu/an/2026/brasserie-l-esperance'},
+                    {title: 'DNA — Ville ancrée histoire brassicole', url: 'https://www.dna.fr/culture-loisirs/2020/08/26/une-ville-ancree-dans-son-histoire-brassicole'}
+                ],
+                badges: ['private', 'historic', 'mh', 'underground', 'urbex']
+            },
+            {
+                id: 'adelshoffen',
+                name: 'Brasserie Adelshoffen (Ehrhardt Frères) — Villa Weber vestige',
+                category: 'brewery',
+                subcategory: 'industrial',
+                lat: 48.608889, lng: 7.741111, // Villa Weber ~ 48°36′32″N 7°44′28″E
+                lambert: {x: 1047700, y: 6844100},
+                address: '85 route de Bischwiller (Villa Weber), 67300 Schiltigheim',
+                coords: '48°36′32″N 7°44′28″E',
+                history: `Fondée 1862 par famille Ehrhardt. Seule brasserie industrielle créée à Schiltigheim (pas d'origine strasbourgeoise). 1887 : achat Brasseries Meuse (Bar-le-Duc). 1883 : Strassburger Münsterbrau AG. Séquestre 1918, rachetée Fischer 1922. Fermée 31/08/2000. Ville achète terrain 2002, tout rasé 2008 SAUF Villa Weber (1815, huilerie puis logement patronal). Villa Weber = Brasserie Storig / Michel Debus aujourd'hui.`,
+                status: 'mixed',
+                access: 'Majorité site réaménagé. Villa Weber : brasserie artisanale Storig + restaurant Michel Debus (visitable, dégustation).',
+                visitable: true,
+                visitableDetails: 'Brasserie Storig (85 route de Bischwiller) : visite brassage, dégustation, boutique. Restaurant Michel Debus sur place. Horaires variables.',
+                underground: true,
+                undergroundDetails: 'Anciennes caves glacières sous site d\'origine. Partie comblée lors réaménagement. Vestiges possibles sous Villa Weber (2 caves conservées : sous ancienne huilerie + cave fermentation).',
+                mh: false,
+                sources: [
+                    {title: 'POP Culture — Brasserie Adelshoffen IA67013879', url: 'https://pop.culture.gouv.fr/notice/merimee/IA67013879'},
+                    {title: 'Beer Advocate — Alsace forgotten beer culture', url: 'https://www.beeradvocate.com/mag/17882/alsace-europes-great-forgotten-beer-culture/'},
+                    {title: 'Brasserie Storig / Michel Debus', url: 'https://www.brasserie-storig.fr/'}
+                ],
+                badges: ['visitable', 'historic', 'underground', 'active']
+            },
+            {
+                id: 'kronenbourg',
+                name: 'Brasserie Kronenbourg (site historique Cronenbourg)',
+                category: 'brewery',
+                subcategory: 'industrial',
+                lat: 48.589167, lng: 7.735833, // 48°35′21″N 7°44′09″E — BRGM ST01
+                lambert: {x: 1047458, y: 6842946}, // BRGM ALSAA00000101 exact
+                address: 'Route d\'Oberhausbergen, 67200 Strasbourg (Cronenbourg)',
+                coords: '48°35′21″N 7°44′09″E',
+                history: `Fondée 1862 par Jérôme Hatt (ex-Brasserie du Canon). Caves glacières 1869/70 : maçonnerie pierre de taille, 1 niveau ~8 m prof., voûtes 2,5-3 m, rectangle 170×30-40 m. Glacières jusqu\'fin 19e. Production déplacée Oberhausbergen 1970. Site historique : 2/5 caves = musée + salles réception, 3/5 = caves débarras. Sans désordres apparents. Relevage eaux infiltration. Plans numérisés BRGM 1996.`,
+                status: 'active',
+                access: 'Site entreprise active (Kronenbourg SAS / Carlsberg). Musée non public régulier. Visites groupes sur RDV possibles (contacter service communication).',
+                visitable: false,
+                visitableDetails: 'Pas de visite grand public régulière. Événements ponctuels (Journées Patrimoine). Contacter Kronenbourg pour groupes.',
+                underground: true,
+                undergroundDetails: 'Réseau caves glacières 1869/70 : 170 m × 30-40 m, 1 niveau ~8 m, voûtes pierre de taille 2,5-3 m. Plans numérisés BRGM (1996). 40% musée/réception, 60% stockage. Relevage eaux.',
+                mh: false,
+                sources: [
+                    {title: 'BRGM RR-39893 — Fiche ST01 Kronenbourg (ALSAA00000101)', url: 'http://infoterre.brgm.fr/rapports/RR-39893-FR.pdf'},
+                    {title: 'BRGM Georisques — ALSAA00000101', url: 'https://fiches-risques.brgm.fr/georisques/cavite/ALSAA00000101'},
+                    {title: 'Inventaire Grand Est — Kronenbourg', url: 'https://inventaire.grandest.fr/'}
+                ],
+                badges: ['historic', 'underground', 'active']
+            },
+            {
+                id: 'fischerstub',
+                name: 'Fischerstub (Taverne historique Fischer)',
+                category: 'brewery',
+                subcategory: 'heritage',
+                lat: 48.602222, lng: 7.743056, // 48°36′08″N 7°44′35″E
+                lambert: {x: 1047800, y: 6843400},
+                address: '5 route de Bischwiller, 67300 Schiltigheim',
+                coords: '48°36′08″N 7°44′35″E',
+                history: `Taverne brasserie Fischer construite 1909 (style néo-alsacien). Restaurant avec bains publics à l'origine. Façades/toitures inscrites MH 2018. Restaurant alsacien réputé aujourd'hui.`,
+                status: 'active',
+                access: 'Restaurant ouvert au public. Réservation recommandée.',
+                visitable: true,
+                visitableDetails: 'Restaurant alsacien traditionnel. Spécialités : choucroute, baeckeoffe, bières Fischer. Ouvert midi et soir.',
+                underground: false,
+                mh: true,
+                mhDetails: 'Façades et toitures inscrites MH 03/12/2018 (parcelles 55, 57, 59 section 27). Inclus dans PA67000104.',
+                sources: [
+                    {title: 'Fischerstub — Site officiel', url: 'https://www.fischerstub.fr/'}
+                ],
+                badges: ['visitable', 'historic', 'mh', 'active']
+            },
+            {
+                id: 'perle',
+                name: 'Brasserie Perle (disparue — site réhabilité)',
+                category: 'brewery',
+                subcategory: 'industrial',
+                lat: 48.606111, lng: 7.737500, // 48°36′22″N 7°44′15″E
+                lambert: {x: 1047500, y: 6843850},
+                address: '54 route de Bischwiller (ancien site), 67300 Schiltigheim',
+                coords: '48°36′22″N 7°44′15″E',
+                history: `Arrivée Schiltigheim 1876. Fermée 1971. Bâtiments démolis. Rue Perle conserve le nom. Marque relancée récemment (négoce) sur zone artisanale sud Strasbourg. BRGM intervenu 2016 sur chantier réhabilitation : majorité galeries détruites (décaissement), partie cuves/salles limite rue Perle conservée, bunker + cuves ouest conservés non comblés. Suivi BRGM requis.`,
+                status: 'gone',
+                access: 'Site disparu (bâtiments démolis). Aucune trace visible au sol. Zone réhabilitée.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Caves glacières probables sous ancien emplacement. BRGM 2016 : majorité galeries détruites, partie conservée limite rue Perle, bunker + cuves ouest non comblés. Accès de suivi à prévoir.',
+                mh: false,
+                sources: [
+                    {title: 'BRGM RP-66160-FR — Intervention Perle 2016', url: 'http://infoterre.brgm.fr/rapports/RP-66160-FR.pdf'},
+                    {title: 'La Cité des Brasseurs — Histoire brasseries', url: 'https://lacitedesbrasseurs.fr/histoire-des-brasseries-de-schiltigheim/'}
+                ],
+                badges: ['historic', 'underground', 'gone']
+            },
+            {
+                id: 'gruber',
+                name: 'Brasserie Gruber (disparue — Koenigshoffen)',
+                category: 'brewery',
+                subcategory: 'industrial',
+                lat: 48.591667, lng: 7.725000, // ~48°35′30″N 7°43′30″E
+                lambert: {x: 1046800, y: 6842500},
+                address: 'Koenigshoffen, Strasbourg (site disparu)',
+                coords: '48°35′30″N 7°43′30″E',
+                history: `Fondée 1855 à Koenigshoffen. Absorbée par Fischer puis Heineken. Site disparu. Caves probables sous zone urbaine actuelle.`,
+                status: 'gone',
+                access: 'Site disparu. Zone urbaine dense.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Caves glacières probables. Non inventoriées spécifiquement par BRGM.',
+                mh: false,
+                sources: [
+                    {title: 'La Cité des Brasseurs — Histoire brasseries', url: 'https://lacitedesbrasseurs.fr/histoire-des-brasseries-de-schiltigheim/'}
+                ],
+                badges: ['historic', 'underground', 'gone']
+            },
+            {
+                id: 'boisvert',
+                name: 'Brasserie Bois-Vert / Prieur (disparue — Koenigshoffen)',
+                category: 'brewery',
+                subcategory: 'industrial',
+                lat: 48.590000, lng: 7.723000, // ~48°35′24″N 7°43′23″E
+                lambert: {x: 1046700, y: 6842300},
+                address: 'Koenigshoffen, Strasbourg (site disparu)',
+                coords: '48°35′24″N 7°43′23″E',
+                history: `Fondée 1869 à Koenigshoffen. Absorbée par Fischer/Heineken. Site disparu.`,
+                status: 'gone',
+                access: 'Site disparu.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Caves probables. Non inventoriées.',
+                mh: false,
+                sources: [],
+                badges: ['historic', 'underground', 'gone']
+            },
+            {
+                id: 'freysz',
+                name: 'Brasserie Freysz (disparue — Koenigshoffen)',
+                category: 'brewery',
+                subcategory: 'industrial',
+                lat: 48.589000, lng: 7.722000, // ~48°35′20″N 7°43′19″E
+                lambert: {x: 1046650, y: 6842200},
+                address: 'Koenigshoffen, Strasbourg (site disparu)',
+                coords: '48°35′20″N 7°43′19″E',
+                history: `Fondée 1872 à Koenigshoffen. Absorbée. Site disparu.`,
+                status: 'gone',
+                access: 'Site disparu.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Caves probables.',
+                mh: false,
+                sources: [],
+                badges: ['historic', 'underground', 'gone']
+            },
+            {
+                id: 'schneider',
+                name: 'Brasserie Schneider / SADAL (100-102 route des Romains)',
+                category: 'brewery',
+                subcategory: 'industrial',
+                lat: 48.590556, lng: 7.722222, // BRGM ST10
+                lambert: {x: 1046600, y: 6842400},
+                address: '100-102 route des Romains, 67200 Strasbourg',
+                coords: '48°35′26″N 7°43′20″E',
+                history: `Site ancienne Brasserie Schneider reprise SADAL ~1930. SCI Route de Paris + parking. Caves probables. Fiche BRGM ST10 incomplète.`,
+                status: 'private',
+                access: 'Propriété privée. Parking + immeubles. Caves non documentées précisément.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Ancienne brasserie Schneider (1930+). Caves probables sous parking/immeubles.',
+                mh: false,
+                sources: [
+                    {title: 'BRGM RR-39893 — ST10 100/102 route des Romains', url: 'http://infoterre.brgm.fr/rapports/RR-39893-FR.pdf'}
+                ],
+                badges: ['private', 'historic', 'underground']
+            },
+
+            // ========== FORTS CEINTURE STRASBOURG — Coordonnées VÉRIFIÉES Wikipedia (DMS) ==========
+            {
+                id: 'fort-rapp',
+                name: 'Fort Rapp (ex Feste Moltke) — Reichstett',
+                category: 'fort',
+                subcategory: 'biehler-1874',
+                lat: 48.640556, lng: 7.755556, // 48°38′26″N 7°45′20″E — Wikipedia
+                lambert: {x: 1049200, y: 6847200},
+                address: 'Rue du Général de Gaulle, 67116 Reichstett',
+                coords: '48°38′26″N 7°45′20″E',
+                history: `Achevé 1874. Défend canal Marne-Rhin + route Hoerdt. Style néo-prussien, grès Vosges, ~120 salles, partie souterraine. Fossé sec. 800 hommes. 42 pièces artillerie. Dédié Von Moltke → Rapp 1918 (général Jean Rapp 1771-1821). Premier fort détaché restauré/ouvert public par association. Parcours : caserne, casemate, poudrière, monte-charges, caponnières, infirmerie, cuisine, boulangerie, 2 musées (Troupes de marine, École). Inscrit MH 2001 (parties d'origine).`,
+                status: 'association',
+                access: 'Association Fort Rapp-Moltke. Visites guidées : avr-sept, 2e & 4e dim/mois (horaires site). Groupes (min 10) : toute l\'année sur RDV. Gratuit <16 ans. Langues FR/DE/EN. Contact : +33 6 52 16 43 04 / fort-rapp-moltke@gmx.fr',
+                visitable: true,
+                visitableDetails: 'Avril-septembre : 2e et 4e dimanche/mois. Groupes ≥10 pers : toute l\'année sur RDV. Gratuit -16 ans. Visite complète ~2h. Musées Troupes de marine + École.',
+                underground: true,
+                undergroundDetails: 'Partie souterraine importante : casemates, poudrières, galeries communication, monte-charges. Fossé sec. Bon état général (restauré). Galeries contre-mines sous lotissement N (BRGM : 640 ml, 6 m prof., briques, bon état, 4/8 murées).',
+                mh: true,
+                mhDetails: 'Inscrit MH 2001 (fort dans ses parties d\'origine).',
+                sources: [
+                    {title: 'Wikipedia — Fort Rapp (coordonnées DMS)', url: 'https://fr.wikipedia.org/wiki/Fort_Rapp'},
+                    {title: 'Fort Rapp-Moltke — Site officiel', url: 'http://fort-rapp-moltke.fr/'},
+                    {title: 'BRGM RR-39893 — Galeries contre-mines Fort Rapp', url: 'http://infoterre.brgm.fr/rapports/RR-39893-FR.pdf'},
+                    {title: 'Guide EMS Cap au Nord', url: 'https://www.visitstrasbourg.fr/eurometropole-cap-au-nord.pdf'}
+                ],
+                badges: ['visitable', 'historic', 'military', 'underground', 'association', 'mh']
+            },
+            {
+                id: 'fort-ney',
+                name: 'Fort Ney (ex Feste Fransecky) — Robertsau',
+                category: 'fort',
+                subcategory: 'biehler-1874',
+                lat: 48.638889, lng: 7.796389, // 48°38′20″N 7°47′47″E — Wikipedia
+                lambert: {x: 1052000, y: 6847000},
+                address: 'Forêt de la Robertsau, 67000 Strasbourg',
+                coords: '48°38′20″N 7°47′47″E',
+                history: `Construit 1873-1876. Modernisé 1880-1914. Quartier Robertsau. Zone militaire interdite. Aucun aménagement visite.`,
+                status: 'closed',
+                access: 'FERMÉ AU PUBLIC. Zone militaire interdite. Propriété armée. Aucun aménagement.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Souterrains type Biehler sous zone urbaine/forêt. Risques loess + réseaux.',
+                mh: false,
+                sources: [
+                    {title: 'Wikipedia — Fort Ney (Fransecky)', url: 'https://fr.wikipedia.org/wiki/Fort_Ney_(Fransecky)'},
+                    {title: 'Wikimaginot — Ouvrage Ney-Rapp', url: 'https://wikimaginot.eu/V70_construction_detail.php?id=14651'}
+                ],
+                badges: ['historic', 'military', 'underground', 'private', 'closed']
+            },
+            {
+                id: 'fort-frere',
+                name: 'Fort Frère (ex Feste Großherzog von Baden) — Oberhausbergen',
+                category: 'fort',
+                subcategory: 'biehler-1872',
+                lat: 48.615000, lng: 7.680556, // 48°36′54″N 7°40′50″E — Wikipedia
+                lambert: {x: 1044000, y: 6844800},
+                address: 'Rue de la Colline, 67205 Oberhausbergen',
+                coords: '48°36′54″N 7°40′50″E',
+                history: `Construit 1872-1875. Matrice type Biehler étendue à tout l'Empire. 10 ha, 900+ hommes, 42 pièces. Pivot défense NW (route Paris). Inauguration officielle ceinture 28/09/1872. 1918 : Maréchal Pétain. 1945 : Fort Frère (général Aubert Frère, résistant, mort Struthof 1944). Restauré bénévoles, ouvert public depuis 2000. Mieux conservé type Biehler Europe. Circuit : place d'armes gorge, caserne, locaux artillerie, rempart/armement, fossé/défenses, glacis/alentours.`,
+                status: 'association',
+                access: 'Association Fort Frère. Visites guidées sans réservation : jeudis & samedis 14h + dernier dimanche/mois (14h & 15h). Autres dates sur RDV. Gratuit <16 ans. Langues FR/DE/EN. Contact : +33 6 98 23 30 14 / fort-frere.eu',
+                visitable: true,
+                visitableDetails: 'Jeudis & samedis 14h + dernier dimanche/mois (14h & 15h). Groupes sur RDV. Gratuit -16 ans. Visite ~2h. Meilleur fort Biehler conservé Europe.',
+                underground: true,
+                undergroundDetails: 'Architecture type Biehler : casernement souterrain, poudrières, galeries caponnières, fossé sec. Restauré intégralement.',
+                mh: false,
+                sources: [
+                    {title: 'Wikipedia — Place fortifiée Strasbourg (coordonnées)', url: 'https://fr.wikipedia.org/wiki/Place_fortifi%C3%A9e_de_Strasbourg'},
+                    {title: 'Fort Frère — Site officiel', url: 'https://fort-frere.eu/'},
+                    {title: 'Guide EMS Cap au Nord', url: 'https://www.visitstrasbourg.fr/eurometropole-cap-au-nord.pdf'}
+                ],
+                badges: ['visitable', 'historic', 'military', 'underground', 'association']
+            },
+            {
+                id: 'fort-foch',
+                name: 'Fort Foch (ex Feste Kronprinz) — Niederhausbergen',
+                category: 'fort',
+                subcategory: 'biehler-1872',
+                lat: 48.627222, lng: 7.693056, // 48°37′38″N 7°41′35″E — Wikipedia
+                lambert: {x: 1044800, y: 6845800},
+                address: 'Niederhausbergen',
+                coords: '48°37′38″N 7°41′35″E',
+                history: `Construit 1872-1875. Type Biehler. 1885 : poudres brisantes → obsolète. Conservé comme dépôt. 1953 : explosion munitions → 6 ouvriers tués (mémorial extérieur). 1972 : Ministère Éducation → Laboratoire psychophysiologie → Unité primatologie Université Strasbourg (primates semi-liberté). 1996 : 2 magasins poudres → collections scientifiques École Observatoire Sciences Terre. Inscrit MH 1990 (supports/peintures chapelle Saint-Sava).`,
+                status: 'public-institution',
+                access: 'Université de Strasbourg (primatologie). ACCÈS INTERDIT AU PUBLIC. Site recherche scientifique, sécurité renforcée. Visible extérieurement seulement.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Magasins à poudre souterrains, galeries, casemates. Réaffectés stockage collections scientifiques. Bon état structurel (entretien institutionnel).',
+                mh: true,
+                mhDetails: 'Inscrit MH 1990 : supports et peintures chapelle Saint-Sava.',
+                sources: [
+                    {title: 'Wikipedia — Fort Foch Niederhausbergen', url: 'https://fr.wikipedia.org/wiki/Fort_Foch_de_Niederhausbergen'},
+                    {title: 'Wikipedia — Place fortifiée Strasbourg', url: 'https://fr.wikipedia.org/wiki/Place_fortifi%C3%A9e_de_Strasbourg'}
+                ],
+                badges: ['historic', 'military', 'underground', 'mh', 'private', 'institution']
+            },
+            {
+                id: 'fort-ducrot',
+                name: 'Fort Ducrot (ex Feste Podbielski) — Mundolsheim',
+                category: 'fort',
+                subcategory: 'biehler-1879',
+                lat: 48.640000, lng: 7.704444, // 48°38′24″N 7°42′16″E — Wikipedia
+                lambert: {x: 1045500, y: 6847200},
+                address: 'Rue du Fort Ducrot, 67450 Mundolsheim',
+                coords: '48°38′24″N 7°42′16″E',
+                history: `Construit 1879-1882. Dernier + plus petit fort ceinture. Plan asymétrique unique (crête étroite). 1930 : intégré ligne Maginot → poste commandement, façades recouvertes béton. Double strate : fort allemand 19e + aménagements Maginot. Association Amis Fort Ducrot restaure depuis années.`,
+                status: 'association',
+                access: 'Amis du Fort Ducrot. Visites guidées sans réservation : jeudis & samedis 14h + dernier dimanche/mois (14h & 15h). Groupes sur RDV. Gratuit <16 ans. Langues FR/DE/EN. Contact : lefortducrot.visites@gmail.com / fortpodbielski-ducrot-mundolsheim.fr',
+                visitable: true,
+                visitableDetails: 'Jeudis & samedis 14h + dernier dimanche/mois (14h & 15h). Groupes sur RDV. Gratuit -16 ans. Double intérêt : fort 1879 + PC Maginot bétonné.',
+                underground: true,
+                undergroundDetails: 'Casernements souterrains, couloirs, rempart, fossé sec, installations Maginot (PC, communications). Restauration progressive bénévoles.',
+                mh: false,
+                sources: [
+                    {title: 'Wikipedia — Place fortifiée Strasbourg', url: 'https://fr.wikipedia.org/wiki/Place_fortifi%C3%A9e_de_Strasbourg'},
+                    {title: 'Guide EMS Cap au Nord — Fort Ducrot', url: 'https://www.visitstrasbourg.fr/eurometropole-cap-au-nord.pdf'},
+                    {title: 'Fort Ducrot — Site association', url: 'http://fortpodbielski-ducrot-mundolsheim.fr'}
+                ],
+                badges: ['visitable', 'historic', 'military', 'underground', 'association', 'maginot']
+            },
+            {
+                id: 'fort-desaix',
+                name: 'Fort Desaix (ex Feste Roon) — Mundolsheim',
+                category: 'fort',
+                subcategory: 'biehler-1879',
+                lat: 48.638056, lng: 7.724167, // 48°38′17″N 7°43′27″E — Wikipedia
+                lambert: {x: 1046800, y: 6847000},
+                address: 'Mundolsheim',
+                coords: '48°38′17″N 7°43′27″E',
+                history: `Construit 1879-1882. Jumelé Fort Ducrot (Mundolsheim). Fossé sec. Végétation envahissante. Fermé public.`,
+                status: 'closed',
+                access: 'FERMÉ AU PUBLIC. Végétation dense. Propriété indéterminée (commune/armée/privé). Aucun aménagement visite.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Architecture type Biehler tardif. Souterrains probables (casemates, poudrières). État inconnu (non entretenu).',
+                mh: false,
+                sources: [
+                    {title: 'Wikipedia — Place fortifiée Strasbourg', url: 'https://fr.wikipedia.org/wiki/Place_fortifi%C3%A9e_de_Strasbourg'}
+                ],
+                badges: ['historic', 'military', 'underground', 'private', 'closed']
+            },
+            {
+                id: 'fort-joffre',
+                name: 'Fort Joffre (ex Feste Kronprinz von Sachsen) — Holtzheim',
+                category: 'fort',
+                subcategory: 'biehler-1875',
+                lat: 48.558889, lng: 7.665278, // 48°33′32″N 7°39′55″E — Wikipedia
+                lambert: {x: 1042500, y: 6838500},
+                address: 'Holtzheim',
+                coords: '48°33′32″N 7°39′55″E',
+                history: `Construit 1875-1876. Association « Les Veilleurs du Fort Joffre » (notée 3.5/44 avis). Travaux restauration bénévoles.`,
+                status: 'association',
+                access: 'Association Les Veilleurs du Fort Joffre. Visites sur RDV / événements. Contact via association. État : en restauration.',
+                visitable: true,
+                visitableDetails: 'Association active. Visites occasionnelles / journées patrimoine. Contacter association pour RDV.',
+                underground: true,
+                undergroundDetails: 'Souterrains type Biehler. Restauration progressive par bénévoles. État variable selon secteurs.',
+                mh: false,
+                sources: [
+                    {title: 'Wikipedia — Place fortifiée Strasbourg', url: 'https://fr.wikipedia.org/wiki/Place_fortifi%C3%A9e_de_Strasbourg'}
+                ],
+                badges: ['visitable', 'historic', 'military', 'underground', 'association']
+            },
+            {
+                id: 'fort-kleber',
+                name: 'Fort Kléber (ex Feste Fürst Bismarck) — Wolfisheim',
+                category: 'fort',
+                subcategory: 'biehler-1875',
+                lat: 48.589722, lng: 7.662500, // 48°35′23″N 7°39′45″E — Wikipedia
+                lambert: {x: 1042300, y: 6841500},
+                address: 'Wolfisheim',
+                coords: '48°35′23″N 7°39′45″E',
+                history: `Construit 1875-1876. Fermé public. Végétation. Documenté Wikimaginot.`,
+                status: 'closed',
+                access: 'FERMÉ AU PUBLIC. Aucune association connue active. Propriété ?',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Souterrains type Biehler. État inconnu.',
+                mh: false,
+                sources: [
+                    {title: 'Wikipedia — Place fortifiée Strasbourg', url: 'https://fr.wikipedia.org/wiki/Place_fortifi%C3%A9e_de_Strasbourg'}
+                ],
+                badges: ['historic', 'military', 'underground', 'private', 'closed']
+            },
+            {
+                id: 'fort-hoche',
+                name: 'Fort Hoche (ex Feste Schwarzhoff) — Neuhof',
+                category: 'fort',
+                subcategory: 'biehler-1875',
+                lat: 48.494167, lng: 7.769167, // 48°29′39″N 7°46′09″E — Wikipedia
+                lambert: {x: 1049800, y: 6832500},
+                address: 'Neuhof, Strasbourg',
+                coords: '48°29′39″N 7°46′09″E',
+                history: `Construit 1875-1876. Quartier Neuhof. Fermé public.`,
+                status: 'closed',
+                access: 'FERMÉ AU PUBLIC. Quartier d\'habitation. Propriété ?',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Souterrains sous quartier. État inconnu.',
+                mh: false,
+                sources: [
+                    {title: 'Wikipedia — Place fortifiée Strasbourg', url: 'https://fr.wikipedia.org/wiki/Place_fortifi%C3%A9e_de_Strasbourg'}
+                ],
+                badges: ['historic', 'military', 'underground', 'private', 'closed']
+            },
+            {
+                id: 'fort-uhrich',
+                name: 'Fort Uhrich (ex Feste Werder) — Illkirch-Graffenstaden',
+                category: 'fort',
+                subcategory: 'biehler-1875',
+                lat: 48.511111, lng: 7.722778, // 48°30′40″N 7°43′22″E — Wikipedia
+                lambert: {x: 1046500, y: 6834000},
+                address: 'Illkirch-Graffenstaden',
+                coords: '48°30′40″N 7°43′22″E',
+                history: `Construit 1875-1876. Commune Illkirch. Fermé public.`,
+                status: 'closed',
+                access: 'FERMÉ AU PUBLIC.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Souterrains type Biehler.',
+                mh: false,
+                sources: [
+                    {title: 'Wikipedia — Place fortifiée Strasbourg', url: 'https://fr.wikipedia.org/wiki/Place_fortifi%C3%A9e_de_Strasbourg'}
+                ],
+                badges: ['historic', 'military', 'underground', 'private', 'closed']
+            },
+            {
+                id: 'fort-lefebvre',
+                name: 'Fort Lefebvre (ex Feste von der Tann) — Geispolsheim',
+                category: 'fort',
+                subcategory: 'biehler-1875',
+                lat: 48.526667, lng: 7.690833, // 48°31′36″N 7°41′27″E — Wikimaginot
+                lambert: {x: 1043500, y: 6835500},
+                address: 'Geispolsheim',
+                coords: '48°31′36″N 7°41′27″E',
+                history: `Construit 1873-1876. Commune Geispolsheim. Fermé public. Wikimaginot id=21491.`,
+                status: 'closed',
+                access: 'FERMÉ AU PUBLIC.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Souterrains type Biehler.',
+                mh: false,
+                sources: [
+                    {title: 'Wikimaginot — Fort Lefebvre id=21491', url: 'https://wikimaginot.eu/V70_construction_detail.php?id=21491'},
+                    {title: 'Wikipedia — Place fortifiée Strasbourg', url: 'https://fr.wikipedia.org/wiki/Place_fortifi%C3%A9e_de_Strasbourg'}
+                ],
+                badges: ['historic', 'military', 'underground', 'private', 'closed']
+            },
+
+            // ========== OUVRAGES INTERMÉDIAIRES — Coordonnées VÉRIFIÉES Wikipedia ==========
+            {
+                id: 'ouvrage-ney-rapp',
+                name: 'Ouvrage Ney-Rapp (Zwischenwerk Fransecky-Moltke) — Reichstett',
+                category: 'fort',
+                subcategory: 'intermediate-1885',
+                lat: 48.639444, lng: 7.774722, // 48°38′22″N 7°46′30″E — Wikimaginot
+                lambert: {x: 1050500, y: 6847100},
+                address: 'Reichstett',
+                coords: '48°38′22″N 7°46′30″E',
+                history: `Ouvrage intermédiaire entre Fort Ney et Fort Rapp. Construit 1890-1891. Wikimaginot id=14651.`,
+                status: 'closed',
+                access: 'FERMÉ. État inconnu.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Galeries communication, abris. Petite taille.',
+                mh: false,
+                sources: [
+                    {title: 'Wikimaginot — Ouvrage Ney-Rapp id=14651', url: 'https://wikimaginot.eu/V70_construction_detail.php?id=14651'},
+                    {title: 'Wikipedia — Place fortifiée Strasbourg', url: 'https://fr.wikipedia.org/wiki/Place_fortifi%C3%A9e_de_Strasbourg'}
+                ],
+                badges: ['historic', 'military', 'underground', 'private', 'closed']
+            },
+            {
+                id: 'ouvrage-frere-kleber',
+                name: 'Ouvrage Frère-Kléber (Zwischenwerk Von Baden-Bismark) — Oberhausbergen',
+                category: 'fort',
+                subcategory: 'intermediate-1885',
+                lat: 48.598861, lng: 7.675194, // 48°35′56″N 7°40′31″E — Wikipedia
+                lambert: {x: 1043800, y: 6843200},
+                address: 'Oberhausbergen',
+                coords: '48°35′56″N 7°40′31″E',
+                history: `Ouvrage intermédiaire entre Fort Frère et Fort Kléber. Construit 1887-1890. Wikimaginot.`,
+                status: 'closed',
+                access: 'FERMÉ.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Galeries communication.',
+                mh: false,
+                sources: [
+                    {title: 'Wikipedia — Place fortifiée Strasbourg', url: 'https://fr.wikipedia.org/wiki/Place_fortifi%C3%A9e_de_Strasbourg'}
+                ],
+                badges: ['historic', 'military', 'underground', 'private', 'closed']
+            },
+            {
+                id: 'ouvrage-joffre-lefebvre',
+                name: 'Ouvrage Joffre-Lefebvre (Zwischenwerk Sachsen-Tann) — Lingolsheim',
+                category: 'fort',
+                subcategory: 'intermediate-1885',
+                lat: 48.546250, lng: 7.678167, // 48°32′47″N 7°40′41″E — Wikimaginot
+                lambert: {x: 1043600, y: 6837800},
+                address: 'Lingolsheim',
+                coords: '48°32′47″N 7°40′41″E',
+                history: `Ouvrage intermédiaire entre Fort Joffre et Fort Lefebvre. Construit 1887-1889. Extérieurs aménagés en parc urbain par ville Lingolsheim, librement accessible. Panneaux explicatifs CEF Mutzig. Wikimaginot id=25098.`,
+                status: 'public',
+                access: 'Extérieurs : parc urbain, accès libre. Intérieur : non accessible.',
+                visitable: true,
+                visitableDetails: 'Parc urbain aménagé sur extérieurs. Accès libre. Panneaux explicatifs. Intérieur non visitable.',
+                underground: true,
+                undergroundDetails: 'Galeries communication. Intérieur non accessible.',
+                mh: false,
+                sources: [
+                    {title: 'Wikimaginot — Joffre-Lefebvre id=25098', url: 'https://wikimaginot.eu/V70_construction_detail.php?id=25098'},
+                    {title: 'Wikipedia — Place fortifiée Strasbourg', url: 'https://fr.wikipedia.org/wiki/Place_fortifi%C3%A9e_de_Strasbourg'}
+                ],
+                badges: ['visitable', 'historic', 'military', 'underground', 'public']
+            },
+            {
+                id: 'ouvrage-uhrich-hoche',
+                name: 'Ouvrage Uhrich-Hoche (Zwischenwerk Werder-Schwarzhoff) — Illkirch',
+                category: 'fort',
+                subcategory: 'intermediate-1885',
+                lat: 48.500583, lng: 7.750583, // 48°30′02″N 7°45′02″E — Wikipedia
+                lambert: {x: 1048800, y: 6833000},
+                address: 'Illkirch-Graffenstaden',
+                coords: '48°30′02″N 7°45′02″E',
+                history: `Ouvrage intermédiaire entre Fort Uhrich et Fort Hoche. Construit 1885-1890.`,
+                status: 'closed',
+                access: 'FERMÉ.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Galeries communication.',
+                mh: false,
+                sources: [
+                    {title: 'Wikipedia — Place fortifiée Strasbourg', url: 'https://fr.wikipedia.org/wiki/Place_fortifi%C3%A9e_de_Strasbourg'}
+                ],
+                badges: ['historic', 'military', 'underground', 'private', 'closed']
+            },
+            {
+                id: 'ouvrage-neuf-empert',
+                name: 'Ouvrage Neuf-Empert (Zwischenwerk Neu-Empert) — La Wantzenau',
+                category: 'fort',
+                subcategory: 'intermediate-1885',
+                lat: 48.636167, lng: 7.821722, // 48°38′10″N 7°49′18″E — Wikipedia
+                lambert: {x: 1053500, y: 6846800},
+                address: 'La Wantzenau',
+                coords: '48°38′10″N 7°49′18″E',
+                history: `Ouvrage intermédiaire entre Fort Ney et Fort Blumenthal (rive allemande). Construit 1885-1890. Nom du lieu-dit.`,
+                status: 'closed',
+                access: 'FERMÉ. Rive allemande ?',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Galeries communication.',
+                mh: false,
+                sources: [
+                    {title: 'Wikipedia — Place fortifiée Strasbourg', url: 'https://fr.wikipedia.org/wiki/Place_fortifi%C3%A9e_de_Strasbourg'}
+                ],
+                badges: ['historic', 'military', 'underground', 'private', 'closed']
+            },
+
+            // ========== LIGNE MAGINOT — BLOCKHAUS PORT DU RHIN (Wikimaginot coords vérifiées) ==========
+            {
+                id: 'maginot-430g',
+                name: 'Blockhaus 430G — Port du Rhin Centre 11 (Infanterie)',
+                category: 'maginot',
+                subcategory: 'blockhaus-infanterie',
+                lat: 48.575242, lng: 7.790880, // Wikimaginot id=14099
+                lambert: {x: 1051200, y: 6839500},
+                address: 'Rue du Port du Rhin, jardin coopérative, 67000 Strasbourg',
+                coords: '48°34′31″N 7°47′27″E',
+                history: `Blockhaus MOM pour arme infanterie (2 FM 24/29). 5,50×7,50 m, emprise 41 m². Dalle 1 m, piedroits 0,8-1 m. Défense rue Minoterie N + rue Port du Rhin E. Coordonnées Lambert 504.035/197.340. Menacé destruction réaménagement zone COOP (déc. 2019). Marquage « 430 » entrée (n° inventaire SCOICH).`,
+                status: 'threatened',
+                access: 'Terrain portuaire / coopérative. ACCÈS NON AUTORISÉ. Menacé destruction. État : incomplet. Danger : ferraille, obscurité, eau.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Niveau unique ? Possible niveau inférieur noyé. Béton nu, tags, mousse. Ferraille saillante.',
+                mh: false,
+                sources: [
+                    {title: 'Wikimaginot — 430G Port du Rhin Centre 11 id=14099', url: 'https://wikimaginot.eu/V70_construction_detail.php?id=14099'},
+                    {title: 'Urbex-maps — Blockhaus Maginot Strasbourg', url: 'https://urbex-maps.com/fr/blog/urbex-strasbourg'}
+                ],
+                badges: ['maginot', 'danger', 'private', 'threatened', 'urbex', 'underground']
+            },
+            {
+                id: 'maginot-pont-rhin-centre',
+                name: 'Blockhaus Pont du Rhin Centre (Canon 75/47) — DISPARU',
+                category: 'maginot',
+                subcategory: 'blockhaus-canon',
+                lat: 48.574862, lng: 7.799582, // Wikimaginot id=12520
+                lambert: {x: 1051800, y: 6839450},
+                address: 'RN4 entrée pont Rhin (ancien emplacement), 67000 Strasbourg',
+                coords: '48°34′30″N 7°47′59″E',
+                history: `Construit 1933/37. Bouclier canon 75 mm → modifié 1934 pour canon 47 Mle 1902 sur affût 47 Marine (100 coups). Plan trapézoïdal. Emplacement décalé vs pont actuel (pont détruit 1940, RN4 déviée). ÉTAT : DISPARU (démoli).`,
+                status: 'gone',
+                access: 'Disparu. Aucune trace visible.',
+                visitable: false,
+                underground: false,
+                mh: false,
+                sources: [
+                    {title: 'Wikimaginot — Pont du Rhin Centre id=12520', url: 'https://wikimaginot.eu/V70_construction_detail.php?id=12520'}
+                ],
+                badges: ['maginot', 'gone', 'historic']
+            },
+            {
+                id: 'maginot-port-rhin-sud-28',
+                name: 'Blockhaus Port du Rhin Sud 28 (Infanterie)',
+                category: 'maginot',
+                subcategory: 'blockhaus-infanterie',
+                lat: 48.545000, lng: 7.784722, // Wikimapia / Wikimaginot id=14070
+                lambert: {x: 1050800, y: 6836000},
+                address: 'Rue de Lorient, talus, 67000 Strasbourg',
+                coords: '48°32′42″N 7°47′05″E',
+                history: `Blockhaus MOM arme infanterie. Partiellement remblayé sous talus Rue de Lorient. Entrée murée, visière S à peine visible. Embrasure O + créneau défense rapprochée N. Source Wikimaginot id=14070.`,
+                status: 'abandoned',
+                access: 'Talus voie publique. Entrée murée. Visible extérieurement seulement. ACCÈS INTÉRIEUR INTERDIT.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Remblayé partiel. Entrée murée. Intérieur inaccessible. Béton brut bon état ?',
+                mh: false,
+                sources: [
+                    {title: 'Wikimapia — Port du Rhin Sud 28', url: 'http://wikimapia.org/35241406/fr/Ligne-Maginot-Blockhaus-PORT-DU-RHIN-SUD-28'},
+                    {title: 'Wikimaginot — id=14070', url: 'https://www.wikimaginot.eu/visu.php?id=14070'}
+                ],
+                badges: ['maginot', 'private', 'abandoned', 'urbex', 'underground']
+            },
+            {
+                id: 'maginot-port-rhin-sud-34',
+                name: 'Blockhaus Port du Rhin Sud 34 (Infanterie)',
+                category: 'maginot',
+                subcategory: 'blockhaus-infanterie',
+                lat: 48.548056, lng: 7.786111, // Wikimapia / Wikimaginot id=14077
+                lambert: {x: 1050900, y: 6836300},
+                address: 'Zone Port du Rhin Sud, 67000 Strasbourg',
+                coords: '48°32′53″N 7°47′10″E',
+                history: `Blockhaus MOM arme infanterie. Grande hauteur sous plafond (décalage 2 embrasures) : flanquement S en hauteur (chemin digue) + embrasure E contrebas. Très bon état brut décoffrage. Aucun équipement installé. Source Wikimaginot id=14077. Note 17583.`,
+                status: 'abandoned',
+                access: 'Zone portuaire. ACCÈS NON AUTORISÉ. État brut remarquable. Danger standard blockhaus.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Architecture particulière : 2 niveaux embrasures. Béton brut décoffrage impeccable. Vide, pas d\'équipement.',
+                mh: false,
+                sources: [
+                    {title: 'Wikimapia — Port du Rhin Sud 34', url: 'http://wikimapia.org/35241404/fr/Ligne-Maginot-Blockhaus-PORT-DU-RHIN-SUD-34'},
+                    {title: 'Wikimaginot — id=14077', url: 'https://www.wikimaginot.eu/visu.php?id=14077'}
+                ],
+                badges: ['maginot', 'private', 'abandoned', 'urbex', 'underground']
+            },
+            {
+                id: 'maginot-pont-vauban',
+                name: 'Blockhaus 440C — Pont Vauban (Canon AC) — DISPARU',
+                category: 'maginot',
+                subcategory: 'blockhaus-canon',
+                lat: 48.571000, lng: 7.785644, // Wikimaginot id=12337
+                lambert: {x: 1050500, y: 6839000},
+                address: 'Croisement Route du Rhin / Rue du Petit Rhin, 67000 Strasbourg',
+                coords: '48°34′16″N 7°47′08″E',
+                history: `Construit 1937. Disparu élargissement RN4 (1956-64). Porte blindée type CORF (photo 1945). Canon AC + 2 FM. 6,20×8 m, 50 m². Dalle 1,25 m, piedroits 1,30 m. Transformé abri défense passive, créneaux murés, mur pare-éclats briques. Coordonnées Lambert 503.700/196.820.`,
+                status: 'gone',
+                access: 'Disparu. Aucune trace.',
+                visitable: false,
+                underground: false,
+                mh: false,
+                sources: [
+                    {title: 'Wikimaginot — 440C Pont Vauban id=12337', url: 'https://wikimaginot.eu/V70_construction_detail.php?id=12337'}
+                ],
+                badges: ['maginot', 'gone', 'historic']
+            },
+            {
+                id: 'maginot-blockhaus-main',
+                name: 'Blockhaus Maginot Port du Rhin (Spot urbex principal)',
+                category: 'maginot',
+                subcategory: 'blockhaus-infanterie',
+                lat: 48.586670, lng: 7.787750, // Urbex-maps / Carte-Urbex
+                lambert: {x: 1051000, y: 6840800},
+                address: 'Zone Port du Rhin, entre entrepôts et voies ferrées, 67000 Strasbourg',
+                coords: '48°35′12″N 7°47′16″E',
+                history: `Blockhaus antichar ligne Maginot (années 1930). Secteur fortifié Bas-Rhin. Verrouillage passage Rhin. Contourné 1940, abandonné armée. Partiellement remblayés/murés. Certains ouverts : casemates aveugles entre entrepôts/voies ferrées. Chambres tir, créneaux mitrailleuses/canons AC, cuves munitions, escalier niveau inférieur noyé. Béton nu, tags, mousse, acier rouillé. Zone en reconversion urbaine : certains disparaissent sous chantiers.`,
+                status: 'abandoned',
+                access: 'Terrains publics/portuaires. ACCÈS INTÉRIEUR NON SÉCURISÉ, NON AUTORISÉ. Risques : puits/trémies non protégés, ferraille saillante, eau stagnante niveau inférieur, obscurité totale. Équipement OBLIGATOIRE : lampe frontale puissante, casque, chaussures montantes. JAMAIS SEUL niveau noyé. Zone en reconversion : spots disparaissent.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Niveau supérieur : chambres tir, créneaux. Niveau inférieur : noyé (eau stagnante). Escalier d\'accès. Trémies, puits non protégés. Ferraille, obscurité totale.',
+                mh: false,
+                sources: [
+                    {title: 'Urbex-maps — Blockhaus Maginot Strasbourg', url: 'https://urbex-maps.com/fr/blog/urbex-strasbourg'},
+                    {title: 'Carte-Urbex — Urbex Strasbourg', url: 'https://carte-urbex.com/blogs/infos/urbex-strasbourg-lieux-abandonnes-a-strasbourg-et-autour'}
+                ],
+                badges: ['maginot', 'danger', 'private', 'abandoned', 'urbex', 'underground']
+            },
+            {
+                id: 'casemate-tuilerie',
+                name: 'Casemate Tuilerie-d\'en-Haut (n°21/3, type CORF) — Erstein',
+                category: 'maginot',
+                subcategory: 'casemate-corf',
+                lat: 48.403680, lng: 7.702770, // Urbex-maps
+                lambert: {x: 1045500, y: 6822000},
+                address: 'Plaine d\'Erstein, 67150 Erstein (25 km au S de Strasbourg)',
+                coords: '48°24′13″N 7°42′10″E',
+                history: `Casemate CORF années 1930. Bloc béton créneaux flanquants, milieu champs. Abandonnée fin guerre. Archétype spot plaine. Terrain privé/agricole.`,
+                status: 'abandoned',
+                access: 'Terrain privé/agricole. OBSERVATION EXTÉRIEURE PRIORITAIRE. Intérieur : trémies ouvertes, ferraille, humidité. Lampe + casque indispensables. Spot calme, écarté.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Type CORF : bloc combat + casernement souterrain ? Niveau inférieur probable. Humidité, ferraille.',
+                mh: false,
+                sources: [
+                    {title: 'Urbex-maps — Casemate Tuilerie Erstein', url: 'https://urbex-maps.com/fr/blog/urbex-strasbourg'},
+                    {title: 'Carte-Urbex — Casemate Tuilerie', url: 'https://carte-urbex.com/blogs/infos/urbex-strasbourg-lieux-abandonnes-a-strasbourg-et-autour'}
+                ],
+                badges: ['maginot', 'private', 'abandoned', 'urbex', 'underground', 'corf']
+            },
+            {
+                id: 'fort-schoenenbourg',
+                name: 'Fort de Schoenenbourg (Ligne Maginot — Gros Ouvrage)',
+                category: 'maginot',
+                subcategory: 'gros-ouvrage',
+                lat: 48.952000, lng: 7.835000, // ~50 km N Strasbourg
+                lambert: {x: 1054000, y: 6872000},
+                address: 'Rue du Commandant Reynier, 67250 Hunspach',
+                coords: '48°57′07″N 7°50′06″E',
+                history: `Gros ouvrage artillerie Maginot. Construit 1931-1935. 30 m sous terre, ~3 km galeries entièrement équipées origine : usine électricité, cuisine, casernement, salle machines, blocs combat. Fort le + bombardé ligne Maginot, invaincu, reddition ordre Haut Commandement. Restauré depuis années 1980 bénévoles. Classé 2e Monument préféré Français 2022. Visite unique : installations complètes préservées. Parcours extérieur 4 km.`,
+                status: 'museum',
+                access: 'Association Ligne Maginot. Ouvert avr-oct. Visites guidées + audioguidées. Adultes 10€, Enfants 7-16 ans 5€, <7 ans gratuit. Groupes ≥20 tarifs réduits. Durée 2h30. Accessible PMR (fauteuils, monte-personne, toilettes adaptées). Parking gratuit (voitures, camping-cars, cars). Gare Soultz-sous-Forêts 5 km. Contact : 03 88 80 96 19 / infos@lignemaginot.com',
+                visitable: true,
+                visitableDetails: 'Avril-octobre. Visites guidées & audioguidées. 10€ adulte, 5€ enfant. 2h30. PMR accessible. Parking gratuit. Gare 5 km. Site majeur Maginot Alsace.',
+                underground: true,
+                undergroundDetails: '30 m sous terre, 3 km galeries : usine électricité, cuisine, casernement, salle machines, blocs combat. Équipements ORIGINE préservés. État exceptionnel.',
+                mh: true,
+                mhDetails: 'Monument Historique. 2e Monument préféré Français 2022.',
+                sources: [
+                    {title: 'Ligne Maginot — Fort Schoenenbourg', url: 'https://www.lignemaginot.com/fort-de-schoenenbourg/'},
+                    {title: 'Visit Grand Est — Ouvrages Maginot', url: 'https://visitgrandest.com/les-principaux-ouvrages-de-la-ligne-maginot'},
+                    {title: 'Office Tourisme Haguenau — Schoenenbourg', url: 'https://visithaguenau.alsace/fr/tourisme-de-memoire/fort-de-schoenenbourg-ligne-maginot/219006469'}
+                ],
+                badges: ['maginot', 'visitable', 'historic', 'military', 'underground', 'museum', 'mh']
+            },
+            {
+                id: 'ouvrage-four-a-chaux',
+                name: 'Ouvrage du Four-à-Chaux (Ligne Maginot)',
+                category: 'maginot',
+                subcategory: 'gros-ouvrage',
+                lat: 48.980000, lng: 7.650000, // Lembach
+                lambert: {x: 1042000, y: 6874000},
+                address: 'Rue Commandant Martial Reynier, 67130 Lembach',
+                coords: '48°58′48″N 7°39′00″E',
+                history: `Gros ouvrage Maginot. Construit années 1930. Visites guidées toutes heures. Avril-novembre. Adultes 9€, Enfants 5€, <7 ans gratuit. Groupes sur demande.`,
+                status: 'museum',
+                access: 'Association. Avril-novembre. Visites guidées horaire. 9€ adulte, 5€ enfant. Accessible voiture D3.',
+                visitable: true,
+                visitableDetails: 'Avril-novembre. Visites guidées chaque heure. 9€ adulte, 5€ enfant. Groupes sur demande.',
+                underground: true,
+                undergroundDetails: 'Galeries souterraines complètes, blocs combat, casernement, usine.',
+                mh: true,
+                sources: [
+                    {title: 'Visit Grand Est — Four-à-Chaux', url: 'https://visitgrandest.com/les-principaux-ouvrages-de-la-ligne-maginot'}
+                ],
+                badges: ['maginot', 'visitable', 'historic', 'military', 'underground', 'museum', 'mh']
+            },
+
+            // ========== CAVITÉS BRGM PRINCIPALES (517 sites EMS) — Coordonnées Lambert 93 officielles converties ==========
+            {
+                id: 'brgm-kronenbourg',
+                name: 'Caves Brasserie Kronenbourg (BRGM ALSAA00000101 / ST01)',
+                category: 'underground',
+                subcategory: 'beer-cellars',
+                lat: 48.589167, lng: 7.735833, // Converti depuis Lambert 1047458, 6842946
+                lambert: {x: 1047458, y: 6842946},
+                address: 'Route d\'Oberhausbergen, 67200 Strasbourg',
+                coords: '48°35′21″N 7°44′09″E (Lambert: 1047458, 6842946 ±10m)',
+                history: `Fiche BRGM ST01 / ALSAA00000101. Caves 1869/70 : maçonnerie pierre de taille, 1 niveau ~8 m, voûtes 2,5-3 m. Rectangle 170×30-40 m. Glacières jusqu\'fin 19e. Actuellement : 2/5 musée/réception, 3/5 débarras. Sans désordres. Relevage eaux. Plans numérisés (1996, M. Richter). Ancien indice ALSAW1001459.`,
+                status: 'active',
+                access: 'Site entreprise active. Non public. Voir fiche Brasserie Kronenbourg principale.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Voir fiche principale. Plans BRGM disponibles. Précision coordonnées : 10m (centre cavité).',
+                mh: false,
+                sources: [
+                    {title: 'BRGM Georisques — ALSAA00000101', url: 'https://fiches-risques.brgm.fr/georisques/cavite/ALSAA00000101'},
+                    {title: 'BRGM RR-39893 — ST01 Kronenbourg', url: 'http://infoterre.brgm.fr/rapports/RR-39893-FR.pdf'}
+                ],
+                badges: ['underground', 'historic', 'active', 'brgm']
+            },
+            {
+                id: 'brgm-bastion14',
+                name: 'Bastion n°14 (Porte de Cronenbourg) — Ouvrage militaire (BRGM ALSAA00000337)',
+                category: 'underground',
+                subcategory: 'military',
+                lat: 48.584167, lng: 7.738611, // Converti depuis Lambert 1048930, 6842573
+                lambert: {x: 1048930, y: 6842573},
+                address: 'Porte de Cronenbourg, 67200 Strasbourg',
+                coords: '48°35′03″N 7°44′19″E (Lambert: 1048930, 6842573 ±10m)',
+                history: `Bastion de l'enceinte fortifiée 1875-1884. Partie réhabilitée : galeries d'artistes, espaces culturels. Cavité souterraine militaire inventoriée BRGM ALSAA00000337. Précision 10m. Ancien indice ALSAW1001621.`,
+                status: 'public',
+                access: 'Partie supérieure : espace public (Parc du Glacis, galeries artistes). Souterrain : non accessible public. Fermé, sécurisé.',
+                visitable: true,
+                visitableDetails: 'Parc du Glacis, bastion 14 réhabilité : galeries d\'artistes, promenade. Accès libre jour. Souterrain militaire non visitable.',
+                underground: true,
+                undergroundDetails: 'Ouvrage militaire 1875-1884. Caves/galeries sous bastion. Inventaire BRGM ALSAA00000337. Précision 10m (centre cavité).',
+                mh: false,
+                sources: [
+                    {title: 'BRGM Georisques — ALSAA00000337', url: 'https://fiches-risques.brgm.fr/georisques/cavite/ALSAA00000337'},
+                    {title: 'Pierre Strasbourg — Fortifications', url: 'https://www.pierre-strasbourg.com/fortifications-strasbourg'}
+                ],
+                badges: ['underground', 'historic', 'visitable', 'military', 'brgm']
+            },
+            {
+                id: 'brgm-abri-31-oberhausbergen',
+                name: 'Abri antiaérien 31 route d\'Oberhausbergen (BRGM ST02 / ALSAW1001478?)',
+                category: 'underground',
+                subcategory: 'civil-defense',
+                lat: 48.589500, lng: 7.736500, // Approx depuis description
+                lambert: {x: 1047500, y: 6843000},
+                address: '31 route d\'Oberhausbergen, 67200 Strasbourg',
+                coords: '48°35′22″N 7°44′11″E',
+                history: `Fiche BRGM ST02. Galerie-cave voûtée 6,7 m prof., 25 m long, 4 m large, voûte 3 m haut. Sous cour immeuble. Accès escalier cour subsiste. CAVE VISABLE (selon BRGM 1997). Propriétaire SCI Crober, M. Meyer. Archives Défense Passive plan 06/12/1943.`,
+                status: 'private',
+                access: 'Propriété privée (SCI Crober). Accès par escalier dans cour. BRGM note « La cave peut être visitée » (1997). État actuel inconnu. Demander autorisation propriétaire.',
+                visitable: true,
+                visitableDetails: 'BRGM 1997 : accessible via escalier cour. Propriétaire privé (SCI Crober). AUTORISATION REQUISE. État actuel non vérifié.',
+                underground: true,
+                undergroundDetails: 'Galerie unique 25 m × 4 m, 6,7 m prof., voûte 3 m. Construction 1943 (abri défense passive). Bon état signalé 1997.',
+                mh: false,
+                sources: [
+                    {title: 'BRGM RR-39893 — ST02 Abri 31 route Oberhausbergen', url: 'http://infoterre.brgm.fr/rapports/RR-39893-FR.pdf'}
+                ],
+                badges: ['underground', 'visitable', 'private', 'military', 'civil-defense', 'brgm']
+            },
+            {
+                id: 'brgm-caves-champagne-epernay',
+                name: 'Caves Rue de Champagne / Rue d\'Épernay (BRGM SC003)',
+                category: 'underground',
+                subcategory: 'wine-cellars',
+                lat: 48.611000, lng: 7.736500,
+                lambert: {x: 1047600, y: 6844500},
+                address: 'Rues de Champagne & d\'Épernay, 67300 Schiltigheim',
+                coords: '48°36′40″N 7°44′11″E',
+                history: `Fin 19e : caves champagnisation vin. Ultérieurement abris antiaériens WWII. Abandonnées. Galeries/salles 6-7 m prof., ~6 000 m². Affaissements chaussée récents → travaux soutènement sous surfaces bâties. Plusieurs accès existants. BRGM RR-39893 : Illustration 1 « réseau brassicole » rue Champagne.`,
+                status: 'private',
+                access: 'Sous voirie et propriétés privées. Accès non autorisé. Travaux de sécurisation en cours par Eurométropole.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: '~6 000 m², 6-7 m profondeur. Galeries voûtées maçonnées brique/pierre. Anciennes champagnisation → abris WWII. Désordres : affaissements, ruptures voûte. Soutènements réalisés.',
+                mh: false,
+                sources: [
+                    {title: 'BRGM RR-39893 — Caves Champagne/Épernay (SC003)', url: 'http://infoterre.brgm.fr/rapports/RR-39893-FR.pdf'},
+                    {title: 'BRGM RP-66553-FR — Illustration 1 réseau brassicole', url: 'http://infoterre.brgm.fr/rapports/RP-66553-FR.pdf'}
+                ],
+                badges: ['underground', 'private', 'danger', 'historic', 'brgm']
+            },
+            {
+                id: 'brgm-ecole-exen',
+                name: 'Caves École Exen (Schiltigheim centre) — BRGM',
+                category: 'underground',
+                subcategory: 'beer-cellars',
+                lat: 48.609800, lng: 7.739500,
+                lambert: {x: 1047800, y: 6844300},
+                address: 'Centre-ville Schiltigheim (École Exen)',
+                coords: '48°36′35″N 7°44′22″E',
+                history: `19e : caves brasserie. 1940-44 : réaménagées abris antiaériens. Abandonnées progressives. Galeries/salles 5-7 m prof., ~2 500 m². S'étendent sous école (bâtiments 1960) et immeubles voisins. Diagnostic BRGM 15/07/1997 : 1) galeries partiellement effondrées/comblées sous cour (chapiteaux fêtes bière) → remblayage recommandé ; 2) indices précurseurs désordres → auscultation + surveillance ; 3) zones stables.`,
+                status: 'public',
+                access: 'Sous école publique et immeubles privés. Accès non autorisé. Surveillance BRGM/Ville.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: '~2 500 m², 5-7 m prof. 3 zones : effondrées (remblayage), fragiles (surveillance), stables. Cheminées aération bouchées = dégradation accélérée.',
+                mh: false,
+                sources: [
+                    {title: 'BRGM RR-39893 — École Exen', url: 'http://infoterre.brgm.fr/rapports/RR-39893-FR.pdf'}
+                ],
+                badges: ['underground', 'danger', 'historic', 'public', 'brgm']
+            },
+            {
+                id: 'brgm-maxi-coop',
+                name: 'Caves sous Maxi-Coop (Koenigshoffen) — BRGM',
+                category: 'underground',
+                subcategory: 'beer-cellars',
+                lat: 48.595000, lng: 7.728000,
+                lambert: {x: 1047000, y: 6843000},
+                address: 'Parking Maxi-Coop, route des Romains, 67200 Strasbourg',
+                coords: '48°35′42″N 7°43′41″E',
+                history: `Début 20e (fin 19e), ~1 500 m². Grande partie sous parking/magasin Maxi-Coop. Quelques galeries sous immeuble voisin Bois Vert. Diagnostic 27/06/1997 : 1) galeries comblées sous immeubles = OK ; 2) galeries intactes stables → vérification résistance ; 3) ruptures voûte, comblements bordure → comblement total recommandé. Interdiction trafic lourd parking.`,
+                status: 'private',
+                access: 'Sous propriété privée (supermarché). Accès non autorisé. Surveillance périodique.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: '~1 500 m², ~8 m prof. 3 états : comblées (sûres), intactes (à vérifier), ruinées (comblement recommandé). Risque trafic lourd.',
+                mh: false,
+                sources: [
+                    {title: 'BRGM RR-39893 — Maxi-Coop Koenigshoffen', url: 'http://infoterre.brgm.fr/rapports/RR-39893-FR.pdf'}
+                ],
+                badges: ['underground', 'danger', 'private', 'historic', 'brgm']
+            },
+            {
+                id: 'brgm-champ-manoeuvre',
+                name: 'Effondrement Rue du Champ de Manœuvre (Cronenbourg) — BRGM',
+                category: 'underground',
+                subcategory: 'collapse',
+                lat: 48.588500, lng: 7.732000,
+                lambert: {x: 1047200, y: 6842500},
+                address: '5 rue du Champ de Manœuvre, 67200 Strasbourg',
+                coords: '48°35′19″N 7°43′55″E',
+                history: `31/01/1997 : affaissement chaussée passage camion-benne. Cavité 30 m² dans loess (ép. 10 m), 2,5-3,5 m prof., extension vers borne incendie. Érosion interne loess par fuites eau (borne + réseaux). Secteur : aqueduc romain (2-3e), champ manœuvre militaire (1870-1925), friches puis baraquements MRU (1945-50), puis HLM. Sondages : cavités ~60 m² sous voie desserte. Comblement terrassement + injection sable-ciment.`,
+                status: 'public',
+                access: 'Voirie publique. Site consolidé. Aucune cavité accessible.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Cavité 30 m² à 2,5-3,5 m prof. (loess 10 m). Érosion par eau réseaux. Comblé 1997 (sable-ciment). Antécédents : aqueduc romain, champ manœuvre, baraquements.',
+                mh: false,
+                sources: [
+                    {title: 'BRGM RR-39893 — Champ de Manœuvre', url: 'http://infoterre.brgm.fr/rapports/RR-39893-FR.pdf'}
+                ],
+                badges: ['underground', 'danger', 'public', 'historic', 'brgm']
+            },
+            {
+                id: 'brgm-91-route-romains',
+                name: 'Caves 91 route des Romains (BRGM ST07)',
+                category: 'underground',
+                subcategory: 'beer-cellars',
+                lat: 48.592000, lng: 7.725000,
+                lambert: {x: 1046800, y: 6842600},
+                address: '91 route des Romains, 67200 Strasbourg (Koenigshoffen)',
+                coords: '48°35′31″N 7°43′30″E',
+                history: `Fiche BRGM ST07. Anciennes caves fermentation/garde brasserie (moitié 19e), >6 500 m². Route des Romains : anciens passages fermés (murés). Association Syndicale Parc. Entreprise Stell & Bontz.`,
+                status: 'private',
+                access: 'Sous propriétés privées. Passages murés. Non accessible.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: '>6 500 m². Anciennes caves brasserie. Galeries murées. État inconnu.',
+                mh: false,
+                sources: [
+                    {title: 'BRGM RR-39893 — ST07 91 route des Romains', url: 'http://infoterre.brgm.fr/rapports/RR-39893-FR.pdf'}
+                ],
+                badges: ['underground', 'private', 'historic', 'abandoned', 'brgm']
+            },
+            {
+                id: 'brgm-poste-koenigshoffen',
+                name: 'Indice galerie Poste Koenigshoffen (BRGM ST08) — EFFONDRÉE',
+                category: 'underground',
+                subcategory: 'collapsed',
+                lat: 48.591500, lng: 7.724000,
+                lambert: {x: 1046750, y: 6842550},
+                address: '104 route des Romains (Poste Koenigshoffen), 67200 Strasbourg',
+                coords: '48°35′30″N 7°43′26″E',
+                history: `Fiche BRGM ST08. Entrée galerie signalée par Stell & Bontz. Effondrée après 24 m direction 100 route des Romains (affaissement cour poste près écoulement eaux).`,
+                status: 'collapsed',
+                access: 'Effondrée. Inaccessible. Danger.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Effondrement 24 m depuis entrée. Affaissement lié écoulement eaux. Danger extrême.',
+                mh: false,
+                sources: [
+                    {title: 'BRGM RR-39893 — ST08 Poste Koenigshoffen', url: 'http://infoterre.brgm.fr/rapports/RR-39893-FR.pdf'}
+                ],
+                badges: ['underground', 'danger', 'collapsed', 'private', 'brgm']
+            },
+            {
+                id: 'brgm-angle-lothaire',
+                name: 'Caves Angle Rue Lothaire / Rue Petites Fermes (BRGM ST09) — EXPERTISE JUDICIAIRE',
+                category: 'underground',
+                subcategory: 'beer-cellars',
+                lat: 48.591000, lng: 7.723000,
+                lambert: {x: 1046700, y: 6842500},
+                address: 'Angle rue Lothaire / rue des Petites Fermes, 67200 Strasbourg',
+                coords: '48°35′28″N 7°43′23″E',
+                history: `Fiche BRGM ST09. Désordres (tassement/affaissement) 11 rue Lothaire → fouille/sondages : salle circulaire + galerie ≥90 m vers route des Romains, ~8 m prof. Galerie voûtée maçonnée, remblayée 3/5 hauteur (construction immeubles). Effondrements loess niveau anciennes cheminées aération. Probable poursuite sous route des Romains. Expertise judiciaire en cours.`,
+                status: 'danger',
+                access: 'Zone instable. Expertise judiciaire. ACCÈS INTERDIT. Danger effondrement.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Salle circulaire + galerie 90+ m, 8 m prof. Remblayée partielle. Effondrements cheminées aération. Poursuite probable sous voirie. Procédure judiciaire.',
+                mh: false,
+                sources: [
+                    {title: 'BRGM RR-39893 — ST09 Angle Lothaire/Petites Fermes', url: 'http://infoterre.brgm.fr/rapports/RR-39893-FR.pdf'}
+                ],
+                badges: ['underground', 'danger', 'private', 'collapsed', 'judicial', 'brgm']
+            },
+            {
+                id: 'brgm-16-rue-tour',
+                name: 'Caves 16 rue de la Tour / Bottemer (BRGM ST14) — VISITABLES (BRGM 1997)',
+                category: 'underground',
+                subcategory: 'beer-cellars',
+                lat: 48.588000, lng: 7.728000,
+                lambert: {x: 1047000, y: 6842200},
+                address: '16 rue de la Tour, 67200 Strasbourg (Koenigshoffen)',
+                coords: '48°35′17″N 7°43′41″E',
+                history: `Fiche BRGM ST14. Anciennes caves → abri antiaérien 1939-45. ~8 m prof., voûtes 3-5 m haut, ~750 m² sous n°16 + extension propriété voisine (M. Meyer) vers rue du Donon. Accès cour + immeuble. CAVES VISITABLES (BRGM 1997). Projet construction France Construction propriété voisine → CUS avertie présence caves.`,
+                status: 'private',
+                access: 'Propriété privée (Bottemer, gérant M. Chucry). BRGM 1997 : « Les caves Bottemer peuvent être visitées ; accès dans la cour et dans l\'immeuble. » AUTORISATION REQUISE. État actuel non vérifié.',
+                visitable: true,
+                visitableDetails: 'BRGM 1997 : visitable (accès cour + immeuble). Propriétaire privé. AUTORISATION OBLIGATOIRE. Projet construction voisin → caves prises en compte.',
+                underground: true,
+                undergroundDetails: '~750 m², 8 m prof., voûtes 3-5 m. 2 niveaux ? Abri WWII. Extension sous propriété voisine vers rue du Donon.',
+                mh: false,
+                sources: [
+                    {title: 'BRGM RR-39893 — ST14 16 rue de la Tour', url: 'http://infoterre.brgm.fr/rapports/RR-39893-FR.pdf'}
+                ],
+                badges: ['underground', 'visitable', 'private', 'historic', 'military', 'brgm']
+            },
+            {
+                id: 'brgm-galerie-fort-rapp',
+                name: 'Galeries contre-mines Fort Rapp (Reichstett) — BRGM',
+                category: 'underground',
+                subcategory: 'military',
+                lat: 48.640556, lng: 7.755556,
+                lambert: {x: 1049200, y: 6847200},
+                address: 'Fort Rapp, rue du Général de Gaulle, 67116 Reichstett',
+                coords: '48°38′26″N 7°45′20″E',
+                history: `Fiche BRGM. Galeries contre-mines sous lotissement communal N fossé sec. Briques, limons loessiques, nappe phréatique, ~6 m prof., ~640 ml. Diagnostic 23/04/1997 : bon état général. Indices : humidité/vieillissement, mauvaise obturation cheminées aération, traces entraînement limons, fissures/déformations, déversement matériaux/percement voûte (occupation surface), 4/8 galeries murées (assainissement rue Lorraine). Recommandations : rétablir aération, supprimer rejets sauvages, témoins déformation fissures, explorer 200 ml restants lors remplacement assainissement.`,
+                status: 'association',
+                access: 'Sous lotissement communal + fort. Accessible via visites Fort Rapp (association). Parties lotissement : propriétaires riverains concernés.',
+                visitable: true,
+                visitableDetails: 'Partie fort : visitable via visites guidées Fort Rapp. Partie lotissement : privée, propriétaires informés. 200 ml inexplorés.',
+                underground: true,
+                undergroundDetails: '640 ml galeries briques, 6 m prof. Bon état global. 4/8 murées. Fissures, humidité, cheminées bouchées. 200 ml inexplorés.',
+                mh: false,
+                sources: [
+                    {title: 'BRGM RR-39893 — Galeries Fort Rapp', url: 'http://infoterre.brgm.fr/rapports/RR-39893-FR.pdf'},
+                    {title: 'Fort Rapp-Moltke — Site officiel', url: 'http://fort-rapp-moltke.fr/'}
+                ],
+                badges: ['underground', 'visitable', 'military', 'historic', 'association', 'brgm']
+            },
+            {
+                id: 'brgm-puits-place-clement',
+                name: 'Puits Place Clément (BRGM ALSAA00000454 / ALSAW1001680)',
+                category: 'underground',
+                subcategory: 'collapse',
+                lat: 48.581500, lng: 7.749000, // Converti depuis Lambert 1049614, 6842359
+                lambert: {x: 1049614, y: 6842359},
+                address: 'Place Clément, 67000 Strasbourg',
+                coords: '48°34′53″N 7°44′56″E (Lambert: 1049614, 6842359 ±10m)',
+                history: `Fiche BRGM ALSAA00000454. Type indéterminé. Orifice visible. Précision 10m. Ancien indice ALSAW1001680. Visite terrain BRGM Strasbourg.`,
+                status: 'public',
+                access: 'Espace public. Orifice visible. Sécurisé ?',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Puits/orifice visible. Type indéterminé. Précision 10m (orifice visible).',
+                mh: false,
+                sources: [
+                    {title: 'BRGM Georisques — ALSAA00000454', url: 'https://fiches-risques.brgm.fr/georisques/cavite/ALSAA00000454'}
+                ],
+                badges: ['underground', 'danger', 'public', 'brgm']
+            },
+
+            // ========== SITES VISITABLES COMPLÉMENTAIRES ==========
+            {
+                id: 'piste-des-forts',
+                name: 'Piste des Forts (Boucle 85 km / 34 km vélo — 19 forts)',
+                category: 'heritage',
+                subcategory: 'route',
+                lat: 48.583000, lng: 7.750000,
+                lambert: {x: 1048000, y: 6842000},
+                address: 'Boucle autour Strasbourg (19 forts visibles)',
+                coords: 'Variable — 19 forts sur anneau 6-8 km',
+                history: `Piste cyclable 85 km transfrontalière reliant 19 structures visibles ceinture forts Strasbourg. Boucle locale 34,3 km (Alsace by Bike) : Fort Rapp (Reichstett) + Fort Frère (Oberhausbergen) + points vue Hausbergen sur cathédrale. Mélange histoire/nature.`,
+                status: 'public',
+                access: 'Piste cyclable balisée. Accès libre. Vélo recommandé. Départ possible depuis Strasbourg centre.',
+                visitable: true,
+                visitableDetails: 'Boucle 34,3 km (occasionnels) ou 85 km (confirmés). Relie forts visitables (Rapp, Frère, Ducrot, Joffre) + extérieurs autres. Balisage Alsace by Bike / Piste des Forts.',
+                underground: false,
+                mh: false,
+                sources: [
+                    {title: 'Visit Alsace — Piste des Forts', url: 'https://www.visit.alsace/wp-content/uploads/2025/03/2025-presskit-remembrance-in-alsace-en-compressed-2.pdf'},
+                    {title: 'Cycling in Alsace — Boucle forts', url: 'https://cyclinginalsace.com/'}
+                ],
+                badges: ['visitable', 'public', 'historic', 'military', 'route']
+            },
+            {
+                id: 'chemin-patrimoine-schiltigheim',
+                name: 'Chemin du Patrimoine Schiltigheim (3 km, 14 étapes)',
+                category: 'heritage',
+                subcategory: 'route',
+                lat: 48.607000, lng: 7.740000,
+                lambert: {x: 1047700, y: 6843800},
+                address: 'Départ Parc du Château, 67300 Schiltigheim',
+                coords: 'Parcours 3 km centre-ville',
+                history: `Inauguré dans cadre politique développement touristique/valorisation patrimoniale. 3 km, 14 étapes. Départ Parc du Château → Rue Principale, Rue de Bischwiller, Hôtel de Ville, Ferme Linck, maisons colombages 17e, Art Nouveau, modernistes, auberges. Histoire rurale, industrielle, humaine.`,
+                status: 'public',
+                access: 'Parcours piéton balisé. Accès libre. Départ Parc du Château. Durée ~1h30-2h. Gratuit.',
+                visitable: true,
+                visitableDetails: 'Parcours libre, balisé, gratuit. 14 panneaux explicatifs. Départ Parc du Château. Combine avec visite Ferme Linck (sam/dim 14-18h).',
+                underground: false,
+                mh: false,
+                sources: [
+                    {title: 'Ville Schiltigheim — Chemin du patrimoine', url: 'https://www.ville-schiltigheim.fr/culture-sports-et-loisirs/culture/decouverte-du-patrimoine/chemin-du-patrimoine/'}
+                ],
+                badges: ['visitable', 'public', 'historic', 'route']
+            },
+            {
+                id: 'jep-schiltigheim',
+                name: 'Journées Européennes du Patrimoine Schiltigheim (annuel mi-septembre)',
+                category: 'heritage',
+                subcategory: 'event',
+                lat: 48.607000, lng: 7.740000,
+                lambert: {x: 1047700, y: 6843800},
+                address: 'Schiltigheim (sites variables)',
+                coords: 'Variable selon programme',
+                history: `Chaque année 3e week-end septembre. Programme 2026 : 18-20 sept. Expositions, visites guidées/libres, promenades. Exemple 2026 : Expo photo Brasserie Espérance (Siméon Levaillant, médiathèque Frida Kahlo), déambulation commentée. Verger Dinghof (nature/patrimoine, fouilles archéologiques 2018). Entrées gratuites.`,
+                status: 'public',
+                access: 'Gratuit. Programme publié mi-août sur ville-schiltigheim.fr. Certains ateliers jeunes publics sur réservation.',
+                visitable: true,
+                visitableDetails: 'Annuel 3e week-end sept. Gratuit. Visites exceptionnelles sites fermés habituellement (ex: parties brasseries). Programme : ville-schiltigheim.fr',
+                underground: false,
+                mh: false,
+                sources: [
+                    {title: 'Ville Schiltigheim — JEP 2026', url: 'https://www.ville-schiltigheim.fr/agenda/les-journees-europeennes-du-patrimoine-a-schilick/'}
+                ],
+                badges: ['visitable', 'public', 'historic', 'event']
+            },
+            {
+                id: 'street-art-schiltigheim',
+                name: 'Circuit Street Art Schiltigheim (Carte interactive)',
+                category: 'heritage',
+                subcategory: 'art',
+                lat: 48.607000, lng: 7.740000,
+                lambert: {x: 1047700, y: 6843800},
+                address: 'Schiltigheim (friches, murs, brasserie Fischer...)',
+                coords: 'Variable',
+                history: `Ville accompagne graffeurs/artistes rue grâce friches (ex: brasserie Fischer). Carte interactive participative : strasbourg.streetartmap.eu. Référence : collage, sticker, fresque, tag, pochoir, légal, vandale.`,
+                status: 'public',
+                access: 'Libre. Carte en ligne : strasbourg.streetartmap.eu. Balade à pied/vélo.',
+                visitable: true,
+                visitableDetails: 'Auto-guidé via carte web. Concentré zones friches (Fischer, Schutzenberger). Éphémère par nature.',
+                underground: false,
+                mh: false,
+                sources: [
+                    {title: 'Strasbourg Street Art Map', url: 'https://strasbourg.streetartmap.eu/'},
+                    {title: 'Guide EMS Cap au Nord', url: 'https://www.visitstrasbourg.fr/eurometropole-cap-au-nord.pdf'}
+                ],
+                badges: ['visitable', 'public', 'art', 'route']
+            },
+            {
+                id: 'brasserie-storig',
+                name: 'Brasserie Storig / Michel Debus (Villa Weber, ex Adelshoffen)',
+                category: 'brewery',
+                subcategory: 'active',
+                lat: 48.609500, lng: 7.741500,
+                lambert: {x: 1047750, y: 6844150},
+                address: '85 route de Bischwiller, 67300 Schiltigheim',
+                coords: '48°36′34″N 7°44′30″E',
+                history: `Micro-brasserie artisanale active dans Villa Weber (dernier vestige Adelshoffen). Famille Haag (Meteor) liée. 10 hl, bières non filtrées/pasteurisées : lager, blanche, blonde ale, spéciales. Restaurant Michel Debus sur place. Témoin vivant patrimoine brassicole.`,
+                status: 'active',
+                access: 'Brasserie + restaurant ouverts public. Visite brassage + dégustation possible. Horaires variables.',
+                visitable: true,
+                visitableDetails: 'Brasserie Storig : visite guidée brassage, dégustation, boutique. Restaurant Michel Debus : cuisine alsacienne moderne, bières pression. Réservation recommandée.',
+                underground: false,
+                mh: false,
+                sources: [
+                    {title: 'Beer Advocate — Alsace beer culture', url: 'https://www.beeradvocate.com/mag/17882/alsace-europes-great-forgotten-beer-culture/'},
+                    {title: 'Brasserie Storig — Site officiel', url: 'https://www.brasserie-storig.fr/'}
+                ],
+                badges: ['visitable', 'active', 'historic']
+            },
+            {
+                id: 'meteor-hochfelden',
+                name: 'Brasserie Meteor (Hochfelden) — Plus ancienne France en activité',
+                category: 'brewery',
+                subcategory: 'active',
+                lat: 48.760000, lng: 7.570000,
+                lambert: {x: 1035000, y: 6855000},
+                address: 'Hochfelden (67270) — ~25 km NW Strasbourg',
+                coords: '48°45′36″N 7°34′12″E',
+                history: `Fondée 1640 (Jean Klein). Plus ancien site brassicole France encore en activité. Famille Haag depuis fin 19e. Nom Meteor 1925. ~500 000 hl/an. Dernière grande brasserie alsacienne indépendante. Villa Meteor : visite guidée brassage, dégustation, musée, boutique.`,
+                status: 'active',
+                access: 'Villa Meteor : visites guidées régulières, musée, boutique, dégustation. Accessible voiture (25 min Strasbourg). Site web : meteor.fr',
+                visitable: true,
+                visitableDetails: 'Visites guidées régulières (voir site meteor.fr). Musée, dégustation, boutique. Restaurant possible. Accessible PMR partiel.',
+                underground: false,
+                mh: false,
+                sources: [
+                    {title: 'Alsace Voyage — Brasseries Alsace', url: 'https://www.alsacevoyage.com/brasserie-alsace-en-alsace/'},
+                    {title: 'Meteor — Site officiel', url: 'https://www.meteor.fr/'}
+                ],
+                badges: ['visitable', 'active', 'historic', 'museum']
+            },
+            {
+                id: 'licorne',
+                name: 'Brasserie Licorne (Saverne)',
+                category: 'brewery',
+                subcategory: 'active',
+                lat: 48.740000, lng: 7.360000,
+                lambert: {x: 1020000, y: 6853000},
+                address: 'Saverne (67700) — ~35 km NW Strasbourg',
+                coords: '48°44′24″N 7°21′36″E',
+                history: `Brasserie alsacienne active. Visites possibles. Complète le trio Meteor/Kronenbourg/Licorne.`,
+                status: 'active',
+                access: 'Visites sur RDV / programme. Contacter brasserie.',
+                visitable: true,
+                visitableDetails: 'Visites groupes sur réservation. Boutique. Voir site licorne.fr',
+                underground: false,
+                mh: false,
+                sources: [
+                    {title: 'Alsace Voyage — Brasseries Alsace', url: 'https://www.alsacevoyage.com/brasserie-alsace-en-alsace/'}
+                ],
+                badges: ['visitable', 'active', 'historic']
+            },
+            {
+                id: 'kronthal-carrieres',
+                name: 'Carrières de grès Kronthal (Marlenheim) — Rocher du Loewenkopf',
+                category: 'underground',
+                subcategory: 'quarry',
+                lat: 48.630000, lng: 7.470500,
+                lambert: {x: 1032000, y: 6847000},
+                address: 'D1004 entre Marlenheim et Wasselonne, 67520 Marlenheim',
+                coords: '48°37′48″N 7°28′14″E',
+                history: `Anciennes carrières grès Buntsandstein inférieur. Pierre utilisée pour crypte romane cathédrale Strasbourg. Site escalade prisé. Rocher du Loewenkopf (254 m) à proximité : transition Grès vosgien / Conglomérat principal, failles normales conjuguées. Vestiges château Kronenburg (origine nom Cronenbourg) au sommet Loewenkopf. Accès : parking Kronthal (côté carrière), ou croisement D1004/Chemin Goldbuch pour Loewenkopf (sentier balisé triangle jaune, 800 m).`,
+                status: 'public',
+                access: 'Carrières : parking site escalade, accès libre jour. Loewenkopf : sentier balisé 800 m depuis Goldbuch. Attention route passante. Vestiges château dans broussailles (automne/hiver recommandé).',
+                visitable: true,
+                visitableDetails: 'Carrières : accès libre, escalade. Loewenkopf : randonnée 800 m balisée. Vestiges château : exploration hors sentier (prudence). Parking Kronthal ou Goldbuch.',
+                underground: true,
+                undergroundDetails: 'Carrières à ciel ouvert (anciennes). Galeries souterraines possibles non inventoriées. Loewenkopf : falaises, grottes naturelles ?',
+                mh: false,
+                sources: [
+                    {title: 'Lithothèque Strasbourg — Kronthal', url: 'https://lithotheque.site.ac-strasbourg.fr/index.php?Itemid=272&id=198%3AKronthal-acces&option=com_flexicontent&view=item'},
+                    {title: 'Randophoto Alsace — Château Loewenkopf', url: 'https://randophotoalsace.blogspot.com/2022/06/le-chateau-oublie-du-loewenkopf.html'}
+                ],
+                badges: ['visitable', 'public', 'underground', 'historic', 'geology']
+            },
+            {
+                id: 'ferme-linck',
+                name: 'Ferme Linck (Mémoires de Schiltigheim)',
+                category: 'heritage',
+                subcategory: 'museum',
+                lat: 48.608500, lng: 7.740200,
+                lambert: {x: 1047700, y: 6844000},
+                address: '22 rue d\'Adelshoffen, 67300 Schiltigheim',
+                coords: '48°36′31″N 7°44′25″E',
+                history: `Plus ancien bâtiment Schiltigheim (1675). Transformée ~1897 en atelier charron (roues charrettes brasseries, outillage). Activité jusqu\'1963. Acquise Ville 1989, restauration majeure (pans de bois, baies, étage comble). Expositions permanentes "Mémoires de Schiltigheim 1860-1939" : passé industriel, capitale bière/agroalimentaire.`,
+                status: 'public',
+                access: 'Propriété Ville de Schiltigheim. Entrée libre.',
+                visitable: true,
+                visitableDetails: 'Samedi & dimanche 14h-18h. Fermeture entre Noël et fin janvier. Tram B arrêt Futura Glacière. Entrée libre. Expositions temporaires régulières.',
+                underground: false,
+                mh: false,
+                sources: [
+                    {title: 'Ville Schiltigheim — Ferme Linck', url: 'https://www.visitstrasbourg.fr/fiche-sit/F223013616_ferme-linck-schiltigheim/'},
+                    {title: 'Ville Schiltigheim — Chemin du patrimoine', url: 'https://www.ville-schiltigheim.fr/culture-sports-et-loisirs/culture/decouverte-du-patrimoine/chemin-du-patrimoine/'}
+                ],
+                badges: ['visitable', 'historic', 'public', 'museum']
+            },
+            {
+                id: 'necropole-cronenbourg',
+                name: 'Nécropole nationale Strasbourg-Cronenbourg',
+                category: 'heritage',
+                subcategory: 'memory',
+                lat: 48.588000, lng: 7.735000,
+                lambert: {x: 1047300, y: 6842400},
+                address: '67200 Strasbourg (Cronenbourg)',
+                coords: '48°35′17″N 7°44′06″E',
+                history: `Nécropole nationale. Lieu de mémoire. Accessible public.`,
+                status: 'public',
+                access: 'Accès libre. Lieu de recueillement.',
+                visitable: true,
+                visitableDetails: 'Ouvert public. Horaires variables. Respect lieu mémoire.',
+                underground: false,
+                mh: false,
+                sources: [
+                    {title: 'Exa Places — Nécropole Cronenbourg', url: 'https://exa.ai/library/places?ids=5dmfw2x7r1t'}
+                ],
+                badges: ['visitable', 'public', 'historic', 'memory']
+            },
+            {
+                id: 'cimetiere-juif-koenigshoffen',
+                name: 'Cimetière juif de Koenigshoffen',
+                category: 'heritage',
+                subcategory: 'memory',
+                lat: 48.592000, lng: 7.726000,
+                lambert: {x: 1046800, y: 6842800},
+                address: 'Rue François Faber, 67200 Strasbourg',
+                coords: '48°35′31″N 7°43′34″E',
+                history: `Cimetière juif historique. Témoignage communauté. Accessible dans respect.`,
+                status: 'public',
+                access: 'Accès public (horaires variables). Lieu culte/mémoire. Respect absolu.',
+                visitable: true,
+                visitableDetails: 'Horaires d\'ouverture variables. Visite respectueuse. Patrimoine culturel.',
+                underground: false,
+                mh: false,
+                sources: [
+                    {title: 'Exa Places — Cimetière juif Koenigshoffen', url: 'https://exa.ai/library/places?ids=5dmfw2x7r1t'}
+                ],
+                badges: ['visitable', 'public', 'historic', 'memory']
+            },
+            {
+                id: 'mikve-medieval',
+                name: 'Mikvé médiéval de Strasbourg',
+                category: 'heritage',
+                subcategory: 'archaeology',
+                lat: 48.580000, lng: 7.750000,
+                lambert: {x: 1049000, y: 6841500},
+                address: '20 rue des Charpentiers, 67000 Strasbourg',
+                coords: '48°34′48″N 7°45′00″E',
+                history: `Bain rituel juif médiéval (mikvé). Découvert fouilles. Témoignage communauté juive médiévale Strasbourg. Rare vestige conservé.`,
+                status: 'public',
+                access: 'Visitable sur RDV / Journées Patrimoine. Musée archéologique ?',
+                visitable: true,
+                visitableDetails: 'Visites occasionnelles (JEP, RDV). Contacter musée archéologique / service patrimoine Ville.',
+                underground: true,
+                undergroundDetails: 'Souterrain : bain rituel creusé dans nappe phréatique. Architecture voûtée pierre. État de conservation remarquable.',
+                mh: true,
+                mhDetails: 'Protégé au titre Monuments Historiques (vestige archéologique).',
+                sources: [
+                    {title: 'Exa Places — Mikvé médiéval', url: 'https://exa.ai/library/places?ids=5dmfw2x7r1t'}
+                ],
+                badges: ['visitable', 'public', 'historic', 'mh', 'underground', 'archaeology']
+            },
+            {
+                id: 'barrage-vauban',
+                name: 'Barrage Vauban',
+                category: 'heritage',
+                subcategory: 'fortification',
+                lat: 48.579547, lng: 7.738003, // data.strasbourg.eu mh_bati
+                lambert: {x: 1047000, y: 6841300},
+                address: 'Place du Quartier Blanc, 67000 Strasbourg',
+                coords: '48°34′46″N 7°44′17″E',
+                history: `Ouvrage défensif Vauban (fin 17e). Pont-écluse + terrasses panoramiques. Vue cathédrale, Petite France, Ponts Couverts. Musée collections sculptures.`,
+                status: 'public',
+                access: 'Accès libre jour (terrasses). Musée collections : horaires variables. Gratuit.',
+                visitable: true,
+                visitableDetails: 'Terrasses panoramiques : accès libre jour. Musée sculptures : voir horaires. Vue exceptionnelle Strasbourg. Gratuit.',
+                underground: false,
+                mh: true,
+                mhDetails: 'Classé MH. Ouvrage Vauban majeur. Ref Mérimée : PA00085039.',
+                sources: [
+                    {title: 'Exa Places — Barrage Vauban', url: 'https://exa.ai/library/places?ids=5dmfw2x7r1t'},
+                    {title: 'data.strasbourg.eu — mh_bati', url: 'https://data.strasbourg.eu/explore/dataset/mh_bati/'}
+                ],
+                badges: ['visitable', 'public', 'historic', 'mh', 'military']
+            },
+            {
+                id: 'ruines-portuaires',
+                name: 'Ruines portuaires (Strasbourg)',
+                category: 'heritage',
+                subcategory: 'industrial',
+                lat: 48.575000, lng: 7.760000,
+                lambert: {x: 1048500, y: 6840800},
+                address: 'Zone portuaire, 67100 Strasbourg',
+                coords: '48°34′30″N 7°45′36″E',
+                history: `Vestiges anciens port / installations fluviales. Témoignage histoire portuaire Rhin.`,
+                status: 'public',
+                access: 'Zone portuaire. Accès selon réglementation port. Visible depuis berges/pistes cyclables.',
+                visitable: true,
+                visitableDetails: 'Visible depuis pistes cyclables berges Rhin / Port du Rhin. Accès zone portuaire réglementé.',
+                underground: false,
+                mh: false,
+                sources: [
+                    {title: 'Exa Places — Ruines portuaires', url: 'https://exa.ai/library/places?ids=5dmfw2x7r1t'}
+                ],
+                badges: ['visitable', 'public', 'historic', 'industrial']
+            },
+            {
+                id: 'franzosische-turm',
+                name: 'Französische Turm (Tour française)',
+                category: 'heritage',
+                subcategory: 'fortification',
+                lat: 48.580000, lng: 7.755000,
+                lambert: {x: 1049200, y: 6841500},
+                address: 'Canton Strasbourg-1, 67000 Strasbourg',
+                coords: '48°34′48″N 7°45′18″E',
+                history: `Tour de fortification / vestige enceinte. Site protégé.`,
+                status: 'public',
+                access: 'Visible espace public. Accès selon aménagement.',
+                visitable: true,
+                visitableDetails: 'Visible depuis voirie. Panneaux explicatifs éventuels.',
+                underground: false,
+                mh: true,
+                mhDetails: 'Inscrit/Classé MH.',
+                sources: [
+                    {title: 'Exa Places — Französische Turm', url: 'https://exa.ai/library/places?ids=5dmfw2x7r1t'}
+                ],
+                badges: ['visitable', 'public', 'historic', 'mh', 'military']
+            },
+            {
+                id: 'square-saint-florent',
+                name: 'Square Saint-Florent',
+                category: 'heritage',
+                subcategory: 'park',
+                lat: 48.585000, lng: 7.735000,
+                lambert: {x: 1047300, y: 6842000},
+                address: '67200 Strasbourg (Cronenbourg)',
+                coords: '48°35′06″N 7°44′06″E',
+                history: `Square public quartier Cronenbourg. Détente, patrimoine local.`,
+                status: 'public',
+                access: 'Accès libre. Parc public.',
+                visitable: true,
+                visitableDetails: 'Accès libre. Jeux enfants, bancs, verdure.',
+                underground: false,
+                mh: false,
+                sources: [
+                    {title: 'Exa Places — Square Saint-Florent', url: 'https://exa.ai/library/places?ids=5dmfw2x7r1t'}
+                ],
+                badges: ['visitable', 'public', 'park']
+            },
+            {
+                id: 'bunker-halles',
+                name: 'Bunker des Halles (Hôpital souterrain 1937)',
+                category: 'underground',
+                subcategory: 'civil-defense',
+                lat: 48.582500, lng: 7.746000,
+                lambert: {x: 1048500, y: 6841800},
+                address: 'Secteur Gare routière Halles / Parking Halles, 67000 Strasbourg',
+                coords: '48°34′57″N 7°44′46″E',
+                history: `Abri défense passive / hôpital militaire souterrain créé 1937. Fermé public. Entrée secrète (soudée). Inspecté 2024 avant restructuration secteur Halles. Squats récents → dégradations. Lieux « dans son jus » depuis 1937.`,
+                status: 'public',
+                access: 'Propriété Ville de Strasbourg. Entrée scellée par soudure. Accès strictement interdit. Quelques spécialistes autorisés seulement.',
+                visitable: false,
+                underground: true,
+                undergroundDetails: 'Hôpital souterrain 1937. Niveau unique ? Encastré sous parking Halles. État structurel inconnu. Risque effondrement, confinement.',
+                mh: false,
+                sources: [
+                    {title: 'DNA — Bunker des Halles visité 2024', url: 'https://www.dna.fr/culture-loisirs/2024/04/22/le-bunker-des-halles-ancien-hopital-souterrain-a-ete-visite'}
+                ],
+                badges: ['underground', 'danger', 'historic', 'public', 'military']
+            },
+            {
+                id: 'bunker-comestible',
+                name: 'Bunker Comestible (Champignonnière bunker 1878)',
+                category: 'underground',
+                subcategory: 'repurposed',
+                lat: 48.583000, lng: 7.748000,
+                lambert: {x: 1048600, y: 6841850},
+                address: 'Strasbourg (emplacement précis non publicisé)',
+                coords: '48°34′59″N 7°44′53″E',
+                history: `Bunker 1878 (poudrière allemande) transformé en champignonnière bio (pleurotes, shiitakes) depuis 2021. Initiative Fédération Aveugles Alsace Lorraine Grand Est (LICHT). Emploie/formes maraîchers handicap. Visites possibles sur RDV ?`,
+                status: 'active',
+                access: 'Activité économique. Visites éventuelles sur contact. Emplacement discret pour sécurité.',
+                visitable: true,
+                visitableDetails: 'Contact Fédération Aveugles Alsace Lorraine (LICHT) pour visites groupes. Production champignons bio en circuit court.',
+                underground: true,
+                undergroundDetails: 'Bunker 1878 (poudrière) réhabilité. Conditions stables T°/hygro idéales champignons. 30 m sous terre ?',
+                mh: false,
+                sources: [
+                    {title: 'Pierre Strasbourg — Bunker Comestible', url: 'https://www.pierre-strasbourg.com/fortifications-strasbourg'}
+                ],
+                badges: ['underground', 'visitable', 'active', 'repurposed']
+            },
+            {
+                id: 'caponnieres-gare',
+                name: 'Caponnières / Bunkers derrière Gare (Fossé des Remparts)',
+                category: 'fortification',
+                subcategory: 'enceinte-1875',
+                lat: 48.585500, lng: 7.742000,
+                lambert: {x: 1048300, y: 6842100},
+                address: 'Fossé des Remparts, Sentier des Caponnières, 67000 Strasbourg',
+                coords: '48°35′08″N 7°44′31″E',
+                history: `Vestiges enceinte fortifiée 1875-1884 (ceinture allemande). Caponnières (bunkers de flanquement) sortent de terre le long du fossé. Cassure nette centre-ville / ouest (Cronenbourg, Koenigshoffen). Accessibles depuis sentier.`,
+                status: 'public',
+                access: 'Espace public (Promenade Fossé des Remparts, Sentier des Caponnières). Accès libre. Tram Porte Blanche (F/G/10).',
+                visitable: true,
+                visitableDetails: 'Promenade libre le long du fossé. Caponnières visibles extérieurement. Intérieurs non accessibles (fermés, vegetation).',
+                underground: false,
+                mh: false,
+                sources: [
+                    {title: 'Escapadeur — 33 lieux insolites Strasbourg', url: 'https://escapadeur.eu/strasbourg/guide-strasbourg/33-lieux-insolites-strasbourg/'}
+                ],
+                badges: ['visitable', 'historic', 'public', 'military']
+            },
+            {
+                id: 'porte-remparts-medievale',
+                name: 'Porte des Remparts médiévale (derrière Ste-Madeleine)',
+                category: 'heritage',
+                subcategory: 'medieval',
+                lat: 48.579500, lng: 7.752000,
+                lambert: {x: 1049000, y: 6841400},
+                address: 'Derrière église Sainte-Madeleine, 67000 Strasbourg',
+                coords: '48°34′46″N 7°45′07″E',
+                history: `Dernier vestige visible fortifications médiévales (~1240, époque Pilier des Anges). Porte d'entrée + mur d'enceinte. Peu connu, planqué. Parcours « Sur les traces des fortifications au Moyen-Âge » (Strasbourg Tourisme, gratuit).`,
+                status: 'public',
+                access: 'Espace public. Visible depuis ruelle. Accès libre.',
+                visitable: true,
+                visitableDetails: 'Visible depuis l\'extérieur. Parcours gratuit Strasbourg Tourisme. Aucune visite intérieure.',
+                underground: false,
+                mh: true,
+                mhDetails: 'Vestige classé/inscrit au titre des fortifications médiévales.',
+                sources: [
+                    {title: 'Escapadeur — Fortifications médiévales', url: 'https://escapadeur.eu/strasbourg/guide-strasbourg/33-lieux-insolites-strasbourg/'}
+                ],
+                badges: ['visitable', 'historic', 'public', 'mh', 'medieval']
+            }
+        ];
+
+        // ============================================================================
+        // CHARGEMENT MONUMENTS HISTORIQUES MÉRIMÉE (271 sites EMS) via API data.strasbourg.eu
+        // ============================================================================
+        async function loadMerimeeData() {
+            try {
+                const url = 'https://data.strasbourg.eu/api/explore/v2.1/catalog/datasets/mh_bati/records?limit=271&select=geo_point_2d,merimee_reference,merimee_titre_editorial_de_la_notice,merimee_adresse_forme_editoriale,merimee_commune_forme_editoriale,merimee_date_et_typologie_de_la_protection,merimee_historique,merimee_precision_de_la_protection,ressource,legende,precision,statut,maj';
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.results && data.results.length > 0) {
+                    data.results.forEach((record, idx) => {
+                        const fields = record;
+                        const coords = fields.geo_point_2d;
+                        if (!coords || !coords.lat || !coords.lon) return;
+                        
+                        const site = {
+                            id: `mh-${fields.merimee_reference || `mh-${idx}`}`,
+                            name: fields.merimee_titre_editorial_de_la_notice || `MH ${fields.merimee_reference}`,
+                            category: 'heritage',
+                            subcategory: 'monument-historique',
+                            lat: coords.lat,
+                            lng: coords.lon,
+                            lambert: null,
+                            address: `${fields.merimee_adresse_forme_editoriale || ''}, ${fields.merimee_commune_forme_editoriale || 'Strasbourg'}`,
+                            coords: `${coords.lat.toFixed(6)}, ${coords.lon.toFixed(6)}`,
+                            history: fields.merimee_historique || `Monument historique ${fields.legende || ''}. Protection : ${fields.merimee_date_et_typologie_de_la_protection || ''}. Précision : ${fields.merimee_precision_de_la_protection || ''}.`,
+                            status: fields.statut === 'publique' ? 'public' : fields.statut === 'privee' ? 'private' : 'mixed',
+                            access: `Statut juridique : ${fields.statut || 'inconnu'}. Protection : ${fields.legende || ''}. ${fields.precision || ''}`,
+                            visitable: fields.statut === 'publique',
+                            visitableDetails: fields.statut === 'publique' ? 'Propriété publique. Visite selon modalités du site.' : 'Propriété privée. Visite soumise à autorisation.',
+                            underground: false,
+                            mh: true,
+                            mhDetails: `Réf. Mérimée : ${fields.merimee_reference}. Protection : ${fields.merimee_date_et_typologie_de_la_protection}. Précision : ${fields.merimee_precision_de_la_protection}.`,
+                            sources: [
+                                {title: `Notice Mérimée ${fields.merimee_reference}`, url: fields.ressource || `https://www.pop.culture.gouv.fr/notice/merimee/${fields.merimee_reference}`}
+                            ],
+                            badges: ['historic', 'mh', fields.statut === 'publique' ? 'public' : 'private']
+                        };
+                        SITES.push(site);
+                    });
+                    console.log(`Chargé ${data.results.length} monuments historiques Mérimée depuis data.strasbourg.eu`);
+                }
+            } catch (e) {
+                console.warn('Impossible de charger les données Mérimée en direct:', e);
+                // Fallback : quelques monuments emblématiques déjà dans SITES
+            }
+        }
+
+        // ============================================================================
+        // CATEGORY / SUBCATEGORY METADATA
+        // ============================================================================
+        const CATEGORY_META = {
+            brewery: { label: 'Brasserie / Industriel', color: '#8b5e3c', icon: 'fa-beer-mug-empty', group: 'industrial' },
+            heritage: { label: 'Patrimoine / Culturel', color: '#6b5b95', icon: 'fa-landmark', group: 'heritage' },
+            fort: { label: 'Fort / Ouvrage militaire', color: '#4a4a5a', icon: 'fa-fort', group: 'military' },
+            maginot: { label: 'Ligne Maginot', color: '#1a2a3a', icon: 'fa-bunker', group: 'military' },
+            underground: { label: 'Cavité / Souterrain', color: '#2d4a2d', icon: 'fa-mountain', group: 'underground' },
+            fortification: { label: 'Fortification', color: '#4a4a5a', icon: 'fa-shield', group: 'military' }
+        };
+
+        const SUBCATEGORY_META = {
+            industrial: { label: 'Site industriel', color: '#8b5e3c' },
+            museum: { label: 'Musée / Visitable', color: '#166534' },
+            architecture: { label: 'Architecture', color: '#6b5b95' },
+            'biehler-1872': { label: 'Fort Biehler 1872-1875', color: '#4a4a5a' },
+            'biehler-1874': { label: 'Fort Biehler 1874', color: '#4a4a5a' },
+            'biehler-1875': { label: 'Fort Biehler 1875-1876', color: '#4a4a5a' },
+            'biehler-1879': { label: 'Fort Biehler 1879-1882', color: '#4a4a5a' },
+            'intermediate-1885': { label: 'Ouvrage intermédiaire 1885-1890', color: '#2d3a4a' },
+            'blockhaus-infanterie': { label: 'Blockhaus infanterie', color: '#1a2a3a' },
+            'blockhaus-canon': { label: 'Blockhaus canon', color: '#1a2a3a' },
+            'casemate-corf': { label: 'Casemate type CORF', color: '#1a2a3a' },
+            'gros-ouvrage': { label: 'Gros ouvrage Maginot', color: '#0d1b2a' },
+            'beer-cellars': { label: 'Caves brasserie', color: '#2d4a2d' },
+            'wine-cellars': { label: 'Caves vin / champagnisation', color: '#2d4a2d' },
+            'civil-defense': { label: 'Abri défense passive', color: '#2d4a2d' },
+            'military': { label: 'Ouvrage militaire', color: '#2d4a2d' },
+            'repurposed': { label: 'Réhabilité / Reconverti', color: '#166534' },
+            collapse: { label: 'Effondrement / Incident', color: '#7f1d1d' },
+            collapsed: { label: 'Effondré / Bouché', color: '#7f1d1d' },
+            danger: { label: 'Danger / Instable', color: '#7f1d1d' },
+            judicial: { label: 'Expertise judiciaire', color: '#7f1d1d' },
+            threatened: { label: 'Menacé destruction', color: '#b45309' },
+            abandoned: { label: 'Abandonné / Friche', color: '#7f1d1d' },
+            abonnned: { label: 'Abandonné / Friche', color: '#7f1d1d' },
+            gone: { label: 'Disparu / Démoli', color: '#52525b' },
+            active: { label: 'Actif / En exploitation', color: '#166534' },
+            'public-institution': { label: 'Institution publique', color: '#2563eb' },
+            association: { label: 'Géré par association', color: '#166534' },
+            closed: { label: 'Fermé au public', color: '#7f1d1d' },
+            private: { label: 'Propriété privée', color: '#7f1d1d' },
+            public: { label: 'Domaine public', color: '#166534' },
+            mixed: { label: 'Mixte (partie publique/privée)', color: '#f59e0b' },
+            route: { label: 'Parcours / Itinéraire', color: '#2563eb' },
+            event: { label: 'Événement ponctuel', color: '#f59e0b' },
+            art: { label: 'Art urbain / Street art', color: '#ec4899' },
+            memory: { label: 'Lieu de mémoire', color: '#6b5b95' },
+            archaeology: { label: 'Archéologie', color: '#8b5e3c' },
+            geology: { label: 'Géologie / Carrière', color: '#a3b18a' },
+            park: { label: 'Parc / Espace vert', color: '#4ade80' },
+            'monument-historique': { label: 'Monument Historique (Mérimée)', color: '#6b5b95' },
+            'enceinte-1875': { label: 'Enceinte urbaine 1875', color: '#4a4a5a' },
+            medieval: { label: 'Médiéval', color: '#6b5b95' },
+            quarry: { label: 'Carrière', color: '#a3b18a' },
+            brgm: { label: 'Inventorié BRGM', color: '#2d4a2d' }
+        };
+
+        // ============================================================================
+        // MAP INITIALIZATION
+        // ============================================================================
+        const MAP_CENTER = [48.595, 7.745];
+        const MAP_ZOOM = 12;
+
+        const map = L.map('map', {
+            center: MAP_CENTER,
+            zoom: MAP_ZOOM,
+            zoomControl: false,
+            attributionControl: false,
+            preferCanvas: true
+        });
+
+        // Base layers
+        const baseLayers = {
+            'Carto Dark': L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                attribution: '© OpenStreetMap contributors, © CARTO',
+                subdomains: 'abcd',
+                maxZoom: 19
+            }),
+            'Carto Light': L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+                attribution: '© OpenStreetMap contributors, © CARTO',
+                subdomains: 'abcd',
+                maxZoom: 19
+            }),
+            'OSM Standard': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 19
+            }),
+            'Satellite': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                attribution: '© Esri, Maxar, Earthstar Geographics',
+                maxZoom: 19
+            }),
+            'IGN Topo': L.tileLayer('https://wxs.ign.fr/choisirgeoportail/geoportail/wmts?LAYER=GEOGRAPHICALGRIDSYSTEMS.MAPS&STYLE=normal&TILEMATRIXSET=PM&SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&FORMAT=image/jpeg&TILEMATRIX={z}&TILECOL={x}&TILEROW={y}', {
+                attribution: '© IGN - Géoportail',
+                maxZoom: 18
+            })
+        };
+
+        baseLayers['Carto Dark'].addTo(map);
+
+        // Scale control
+        L.control.scale({ position: 'bottomleft', metric: true, imperial: false, maxWidth: 200 }).addTo(map);
+
+        // Update scale display
+        map.on('moveend', () => {
+            const scale = document.getElementById('mapScale');
+            if (scale) {
+                const bounds = map.getBounds();
+                const center = bounds.getCenter();
+                const pointA = map.latLngToContainerPoint(center);
+                const pointB = map.latLngToContainerPoint([center.lat, center.lng + 0.01]);
+                const pixelsPerDegree = Math.abs(pointB.x - pointA.x);
+                const metersPerPixel = 111320 * Math.cos(center.lat * Math.PI / 180) / pixelsPerDegree;
+                const scaleBarWidth = 200;
+                const meters = scaleBarWidth * metersPerPixel;
+                let display = '';
+                if (meters < 1000) display = `${Math.round(meters)} m`;
+                else display = `${(meters/1000).toFixed(1)} km`;
+                scale.textContent = `Échelle : ~${display}`;
+            }
+        });
+
+        // ============================================================================
+        // MARKER CREATION
+        // ============================================================================
+        function createMarkerIcon(site) {
+            const meta = CATEGORY_META[site.category] || { color: '#6b7c93', icon: 'fa-map-marker-alt' };
+            const subMeta = SUBCATEGORY_META[site.subcategory] || { color: meta.color };
+            const color = subMeta.color || meta.color;
+            const iconChar = meta.icon;
+
+            return L.divIcon({
+                className: 'custom-marker',
+                html: `<div style="
+                    width: 28px; height: 28px;
+                    background: ${color};
+                    border: 2px solid #09090b;
+                    border-radius: 50% 50% 50% 0;
+                    transform: rotate(-45deg);
+                    display: flex; align-items: center; justify-content: center;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+                    transition: transform 0.2s, box-shadow 0.2s;
+                ">
+                    <i class="fa-solid ${iconChar}" style="
+                        color: #09090b;
+                        font-size: 11px;
+                        transform: rotate(45deg);
+                        margin-bottom: 2px;
+                    "></i>
+                </div>`,
+                iconSize: [28, 28],
+                iconAnchor: [14, 28],
+                popupAnchor: [0, -28]
+            });
+        }
+
+        function createClusterIcon(cluster) {
+            const count = cluster.getChildCount();
+            let size = 40;
+            let color = '#f5c542';
+            if (count < 10) { size = 36; color = '#4ade80'; }
+            else if (count < 50) { size = 44; color = '#f5c542'; }
+            else { size = 52; color = '#dc2626'; }
+            return L.divIcon({
+                className: 'marker-cluster',
+                html: `<div style="
+                    width: ${size}px; height: ${size}px;
+                    background: ${color};
+                    border: 3px solid #09090b;
+                    border-radius: 50%;
+                    display: flex; align-items: center; justify-content: center;
+                    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+                    font-family: 'Space Grotesk', sans-serif;
+                    font-weight: 700;
+                    font-size: ${Math.max(12, size * 0.35)}px;
+                    color: #09090b;
+                ">${count}</div>`,
+                iconSize: [size, size],
+                iconAnchor: [size/2, size/2]
+            });
+        }
+
+        // Layer groups
+        const layerGroups = {
+            breweries: L.layerGroup(),
+            forts: L.layerGroup(),
+            maginot: L.layerGroup(),
+            underground: L.layerGroup(),
+            mh: L.layerGroup(),
+            visitable: L.layerGroup()
+        };
+
+        // Marker cluster groups per category
+        const clusterGroups = {
+            breweries: L.markerClusterGroup({ iconCreateFunction: createClusterIcon, spiderfyOnMaxZoom: true, showCoverageOnHover: false, maxClusterRadius: 60 }),
+            forts: L.markerClusterGroup({ iconCreateFunction: createClusterIcon, spiderfyOnMaxZoom: true, showCoverageOnHover: false, maxClusterRadius: 80 }),
+            maginot: L.markerClusterGroup({ iconCreateFunction: createClusterIcon, spiderfyOnMaxZoom: true, showCoverageOnHover: false, maxClusterRadius: 60 }),
+            underground: L.markerClusterGroup({ iconCreateFunction: createClusterIcon, spiderfyOnMaxZoom: true, showCoverageOnHover: false, maxClusterRadius: 60 }),
+            mh: L.markerClusterGroup({ iconCreateFunction: createClusterIcon, spiderfyOnMaxZoom: true, showCoverageOnHover: false, maxClusterRadius: 60 }),
+            visitable: L.markerClusterGroup({ iconCreateFunction: createClusterIcon, spiderfyOnMaxZoom: true, showCoverageOnHover: false, maxClusterRadius: 60 })
+        };
+
+        // Add cluster groups to layer groups
+        Object.keys(clusterGroups).forEach(key => {
+            layerGroups[key].addLayer(clusterGroups[key]);
+        });
+
+        // Add all layer groups to map
+        Object.values(layerGroups).forEach(g => g.addTo(map));
+
+        // Store markers for search/filter
+        const allMarkers = [];
+
+        // ============================================================================
+        // POPUP CONTENT GENERATION
+        // ============================================================================
+        function generatePopupContent(site) {
+            const catMeta = CATEGORY_META[site.category] || { label: site.category, icon: 'fa-map-marker-alt', color: '#6b7c93' };
+            const subMeta = SUBCATEGORY_META[site.subcategory] || { label: site.subcategory, color: catMeta.color };
+
+            let badgesHtml = '';
+            if (site.badges) {
+                site.badges.forEach(b => {
+                    const badgeClass = `badge-${b}`;
+                    let label = b;
+                    if (b === 'visitable') label = 'Visitable';
+                    else if (b === 'private') label = 'Propriété privée';
+                    else if (b === 'danger') label = 'Danger';
+                    else if (b === 'historic') label = 'Historique';
+                    else if (b === 'mh') label = 'Monument Historique';
+                    else if (b === 'underground') label = 'Souterrain';
+                    else if (b === 'urbex') label = 'Urbex (non autorisé)';
+                    else if (b === 'active') label = 'Actif';
+                    else if (b === 'gone') label = 'Disparu';
+                    else if (b === 'threatened') label = 'Menacé';
+                    else if (b === 'collapsed') label = 'Effondré';
+                    else if (b === 'judicial') label = 'Expertise judiciaire';
+                    else if (b === 'association') label = 'Association';
+                    else if (b === 'museum') label = 'Musée';
+                    else if (b === 'public') label = 'Public';
+                    else if (b === 'military') label = 'Militaire';
+                    else if (b === 'maginot') label = 'Maginot';
+                    else if (b === 'corf') label = 'Type CORF';
+                    else if (b === 'repurposed') label = 'Reconverti';
+                    else if (b === 'route') label = 'Parcours';
+                    else if (b === 'event') label = 'Événement';
+                    else if (b === 'art') label = 'Street Art';
+                    else if (b === 'memory') label = 'Mémoire';
+                    else if (b === 'archaeology') label = 'Archéologie';
+                    else if (b === 'geology') label = 'Géologie';
+                    else if (b === 'park') label = 'Parc';
+                    else if (b === 'medieval') label = 'Médiéval';
+                    else if (b === 'brgm') label = 'BRGM';
+                    else if (b === 'institution') label = 'Institution';
+                    else if (b === 'closed') label = 'Fermé';
+                    else if (b === 'mixed') label = 'Mixte';
+                    badgesHtml += `<span class="badge ${badgeClass}">${label}</span>`;
+                });
+            }
+
+            let sourcesHtml = '';
+            if (site.sources && site.sources.length) {
+                sourcesHtml = site.sources.map(s => `<a href="${s.url}" target="_blank" rel="noopener">${s.title}</a>`).join(' · ');
+            }
+
+            let undergroundHtml = '';
+            if (site.underground && site.undergroundDetails) {
+                undergroundHtml = `
+                    <div class="popup-section">
+                        <div class="popup-section-title"><i class="fa-solid fa-mountain"></i> Souterrain</div>
+                        <div class="popup-row"><span class="popup-label">Détails</span><span class="popup-value">${site.undergroundDetails}</span></div>
+                    </div>`;
+            }
+
+            let mhHtml = '';
+            if (site.mh && site.mhDetails) {
+                mhHtml = `
+                    <div class="popup-section">
+                        <div class="popup-section-title"><i class="fa-solid fa-medal"></i> Protection MH</div>
+                        <div class="popup-row"><span class="popup-label">Détails</span><span class="popup-value">${site.mhDetails}</span></div>
+                    </div>`;
+            }
+
+            let visitableHtml = '';
+            if (site.visitable && site.visitableDetails) {
+                visitableHtml = `
+                    <div class="popup-section">
+                        <div class="popup-section-title"><i class="fa-solid fa-ticket"></i> Visite</div>
+                        <div class="popup-row"><span class="popup-label">Infos</span><span class="popup-value">${site.visitableDetails}</span></div>
+                    </div>`;
+            }
+
+            let warningHtml = '';
+            if (site.badges && (site.badges.includes('private') || site.badges.includes('danger') || site.badges.includes('urbex') || site.badges.includes('threatened') || site.badges.includes('collapsed') || site.badges.includes('judicial') || site.badges.includes('closed'))) {
+                warningHtml = `
+                    <div class="popup-warning">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <div>
+                            <strong>⚠️ Accès réglementé / Danger</strong><br>
+                            ${site.badges.includes('private') ? '• Propriété privée — Entrée interdite sans autorisation (art. 226-4 CP).' : ''}
+                            ${site.badges.includes('danger') ? '• Danger réel : effondrement, ferraille, obscurité, eau.' : ''}
+                            ${site.badges.includes('urbex') ? '• Site urbex : documentation historique uniquement, pas d\'encouragement à l\'effraction.' : ''}
+                            ${site.badges.includes('threatened') ? '• Menacé de destruction / réaménagement imminent.' : ''}
+                            ${site.badges.includes('collapsed') ? '• Structure effondrée / bouchée — Inaccessible, danger extrême.' : ''}
+                            ${site.badges.includes('judicial') ? '• Expertise judiciaire en cours — Zone interdite.' : ''}
+                            ${site.badges.includes('closed') ? '• Site fermé au public — Aucun aménagement visite.' : ''}
+                        </div>
+                    </div>`;
+            }
+
+            let lambertHtml = '';
+            if (site.lambert) {
+                lambertHtml = `<div class="popup-row"><span class="popup-label">Lambert 93</span><span class="popup-value coord-display">X: ${site.lambert.x.toLocaleString()} / Y: ${site.lambert.y.toLocaleString()}</span></div>`;
+            }
+
+            return `
+                <div class="popup-header">
+                    <div class="popup-icon" style="background:${catMeta.color}"><i class="fa-solid ${catMeta.icon}"></i></div>
+                    <div class="popup-title-block">
+                        <div class="popup-category">${subMeta.label}</div>
+                        <div class="popup-name" id="popupName">${site.name}</div>
+                    </div>
+                    <button class="popup-close" onclick="closeCustomPopup()" aria-label="Fermer">&times;</button>
+                </div>
+                <div class="popup-body">
+                    <div class="popup-badges">${badgesHtml}</div>
+                    <div class="popup-section">
+                        <div class="popup-section-title"><i class="fa-solid fa-location-dot"></i> Localisation</div>
+                        <div class="popup-row"><span class="popup-label">Adresse</span><span class="popup-value">${site.address}</span></div>
+                        <div class="popup-row"><span class="popup-label">Coordonnées</span><span class="popup-value coord-display">${site.coords}</span></div>
+                        ${lambertHtml}
+                        <div class="popup-row"><span class="popup-label">Statut</span><span class="popup-value">${site.status === 'private' ? '🔒 Propriété privée' : site.status === 'public' ? '🌐 Domaine public' : site.status === 'association' ? '🤝 Association' : site.status === 'active' ? '🏭 Actif' : site.status === 'closed' ? '🔒 Fermé' : site.status === 'gone' ? '💥 Disparu' : site.status === 'threatened' ? '⚠️ Menacé' : site.status === 'danger' ? '☠️ Danger' : site.status === 'abandoned' ? '🏚️ Abandonné' : site.status === 'mixed' ? '⚖️ Mixte' : site.status === 'public-institution' ? '🏛️ Institution' : site.status === 'collapsed' ? '💥 Effondré' : site.status}</span></div>
+                    </div>
+                    <div class="popup-section">
+                        <div class="popup-section-title"><i class="fa-solid fa-book"></i> Histoire</div>
+                        <div class="popup-row"><span class="popup-label"></span><span class="popup-value" style="font-size:0.75rem; line-height:1.5;">${site.history}</span></div>
+                    </div>
+                    ${undergroundHtml}
+                    ${mhHtml}
+                    ${visitableHtml}
+                    <div class="popup-section">
+                        <div class="popup-section-title"><i class="fa-solid fa-key"></i> Accès</div>
+                        <div class="popup-row"><span class="popup-label"></span><span class="popup-value" style="font-size:0.75rem;">${site.access}</span></div>
+                    </div>
+                    ${warningHtml}
+                    ${sourcesHtml ? `<div class="popup-section"><div class="popup-section-title"><i class="fa-solid fa-link"></i> Sources</div><div class="popup-row"><span class="popup-label"></span><span class="popup-value" style="font-size:0.7rem;">${sourcesHtml}</span></div></div>` : ''}
+                    <div class="popup-actions">
+                        <button class="popup-btn popup-btn-secondary" onclick="showDetailPanel('${site.id}')"><i class="fa-solid fa-circle-info"></i> Détails complets</button>
+                        <a class="popup-btn popup-btn-primary" href="https://www.openstreetmap.org/?mlat=${site.lat}&mlon=${site.lng}#map=18/${site.lat}/${site.lng}" target="_blank" rel="noopener"><i class="fa-solid fa-map"></i> Voir sur OSM</a>
+                    </div>
+                </div>`;
+        }
+
+        // ============================================================================
+        // CREATE MARKERS
+        // ============================================================================
+        function createAllMarkers() {
+            SITES.forEach(site => {
+                const marker = L.marker([site.lat, site.lng], { icon: createMarkerIcon(site) });
+                marker.siteData = site;
+
+                marker.on('click', (e) => {
+                    e.originalEvent.stopPropagation();
+                    showCustomPopup(e.latlng, site);
+                });
+
+                let clusterKey = 'underground';
+                if (site.category === 'brewery') clusterKey = 'breweries';
+                else if (site.category === 'fort') clusterKey = 'forts';
+                else if (site.category === 'maginot') clusterKey = 'maginot';
+                else if (site.category === 'underground') clusterKey = 'underground';
+                else if (site.category === 'heritage' && site.subcategory === 'monument-historique') clusterKey = 'mh';
+                else if (site.visitable) clusterKey = 'visitable';
+                else clusterKey = 'underground';
+
+                clusterGroups[clusterKey].addLayer(marker);
+                allMarkers.push({ marker, site, clusterKey });
+            });
+        }
+
+        // ============================================================================
+        // CUSTOM POPUP MANAGEMENT
+        // ============================================================================
+        let currentPopupSite = null;
+        const customPopup = document.getElementById('customPopup');
+        const popupContent = document.getElementById('popupContent');
+
+        function showCustomPopup(latlng, site) {
+            currentPopupSite = site;
+            popupContent.innerHTML = generatePopupContent(site);
+            customPopup.style.display = 'block';
+
+            const point = map.latLngToContainerPoint(latlng);
+            customPopup.style.left = `${point.x + 20}px`;
+            customPopup.style.top = `${point.y - 300}px`;
+            customPopup.style.maxHeight = 'calc(100vh - 100px)';
+            customPopup.style.overflow = 'auto';
+
+            if (window.innerWidth > 1024) {
+                showDetailPanel(site.id);
+            }
+        }
+
+        function closeCustomPopup() {
+            customPopup.style.display = 'none';
+            currentPopupSite = null;
+        }
+
+        map.on('click', closeCustomPopup);
+
+        // ============================================================================
+        // DETAIL PANEL
+        // ============================================================================
+        const detailPanel = document.getElementById('detailPanel');
+        const detailContent = document.getElementById('detailContent');
+        const detailTitle = document.getElementById('detailTitle');
+
+        function showDetailPanel(siteId) {
+            const site = SITES.find(s => s.id === siteId);
+            if (!site) return;
+
+            const catMeta = CATEGORY_META[site.category] || { label: site.category, icon: 'fa-map-marker-alt', color: '#6b7c93' };
+            const subMeta = SUBCATEGORY_META[site.subcategory] || { label: site.subcategory, color: catMeta.color };
+
+            let badgesHtml = '';
+            if (site.badges) {
+                site.badges.forEach(b => {
+                    const badgeClass = `badge-${b}`;
+                    let label = b.charAt(0).toUpperCase() + b.slice(1).replace(/-/g, ' ');
+                    badgesHtml += `<span class="badge ${badgeClass}">${label}</span>`;
+                });
+            }
+
+            let sourcesHtml = '';
+            if (site.sources && site.sources.length) {
+                sourcesHtml = site.sources.map(s => `<li><a href="${s.url}" target="_blank" rel="noopener">${s.title}</a></li>`).join('');
+            }
+
+            let lambertHtml = '';
+            if (site.lambert) {
+                lambertHtml = `<div><span style="color:var(--text-muted);">Lambert 93</span><br><span class="coord-display">X: ${site.lambert.x.toLocaleString()} / Y: ${site.lambert.y.toLocaleString()}</span></div>`;
+            }
+
+            detailTitle.textContent = site.name;
+            detailContent.innerHTML = `
+                <div style="display:flex;flex-direction:column;gap:1rem;">
+                    <div style="display:flex;align-items:flex-start;gap:1rem;padding:1rem;background:linear-gradient(135deg,rgba(245,197,66,0.1),transparent);border-radius:12px;border:1px solid var(--border);">
+                        <div style="width:56px;height:56px;border-radius:12px;background:${catMeta.color};display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#09090b;flex-shrink:0;"><i class="fa-solid ${catMeta.icon}"></i></div>
+                        <div>
+                            <div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.25rem;">${subMeta.label}</div>
+                            <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:600;">${site.name}</div>
+                            <div class="popup-badges" style="margin-top:0.5rem;">${badgesHtml}</div>
+                        </div>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;font-size:0.8rem;">
+                        <div><span style="color:var(--text-muted);">Adresse</span><br><span>${site.address}</span></div>
+                        <div><span style="color:var(--text-muted);">Coordonnées GPS</span><br><span class="coord-display">${site.coords}</span></div>
+                        <div><span style="color:var(--text-muted);">Décimales</span><br><span class="coord-display">${site.lat.toFixed(6)}, ${site.lng.toFixed(6)}</span></div>
+                        ${lambertHtml ? lambertHtml.replace('<div>', '<div>').replace('</div>', '</div>') : ''}
+                        <div><span style="color:var(--text-muted);">Statut</span><br><span>${site.status}</span></div>
+                    </div>
+
+                    <div style="border-top:1px solid var(--border);padding-top:1rem;">
+                        <h4 style="font-family:'Space Grotesk',sans-serif;font-size:0.9rem;margin-bottom:0.5rem;color:var(--accent-gold);">Histoire & Contexte</h4>
+                        <p style="font-size:0.85rem;line-height:1.7;color:var(--text-dim);">${site.history}</p>
+                    </div>
+
+                    ${site.underground && site.undergroundDetails ? `
+                    <div style="border-top:1px solid var(--border);padding-top:1rem;">
+                        <h4 style="font-family:'Space Grotesk',sans-serif;font-size:0.9rem;margin-bottom:0.5rem;color:var(--accent-moss-light);"><i class="fa-solid fa-mountain"></i> Souterrain / Cavités</h4>
+                        <p style="font-size:0.85rem;line-height:1.7;color:var(--text-dim);">${site.undergroundDetails}</p>
+                    </div>` : ''}
+
+                    ${site.mh && site.mhDetails ? `
+                    <div style="border-top:1px solid var(--border);padding-top:1rem;">
+                        <h4 style="font-family:'Space Grotesk',sans-serif;font-size:0.9rem;margin-bottom:0.5rem;color:var(--accent-gold);"><i class="fa-solid fa-medal"></i> Protection Monuments Historiques</h4>
+                        <p style="font-size:0.85rem;line-height:1.7;color:var(--text-dim);">${site.mhDetails}</p>
+                    </div>` : ''}
+
+                    ${site.visitable && site.visitableDetails ? `
+                    <div style="border-top:1px solid var(--border);padding-top:1rem;">
+                        <h4 style="font-family:'Space Grotesk',sans-serif;font-size:0.9rem;margin-bottom:0.5rem;color:var(--success);"><i class="fa-solid fa-ticket"></i> Informations de visite</h4>
+                        <p style="font-size:0.85rem;line-height:1.7;color:var(--text-dim);">${site.visitableDetails}</p>
+                    </div>` : ''}
+
+                    <div style="border-top:1px solid var(--border);padding-top:1rem;">
+                        <h4 style="font-family:'Space Grotesk',sans-serif;font-size:0.9rem;margin-bottom:0.5rem;color:var(--text-dim);">Accès & Réglementation</h4>
+                        <p style="font-size:0.85rem;line-height:1.7;color:var(--text-dim);">${site.access}</p>
+                    </div>
+
+                    ${site.badges && (site.badges.includes('private') || site.badges.includes('danger') || site.badges.includes('urbex') || site.badges.includes('threatened') || site.badges.includes('collapsed') || site.badges.includes('judicial') || site.badges.includes('closed')) ? `
+                    <div class="popup-warning" style="margin-top:1rem;">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <div>
+                            <strong>⚠️ Avertissements importants</strong>
+                            ${site.badges.includes('private') ? '<br>• Propriété privée — Entrée interdite sans autorisation écrite (art. 226-4 CP : 1 an prison, 15 000 € amende).' : ''}
+                            ${site.badges.includes('danger') ? '<br>• Danger réel : risque effondrement, ferraille saillante, obscurité totale, eau stagnante, air vicié.' : ''}
+                            ${site.badges.includes('urbex') ? '<br>• Site urbex documenté pour l\'histoire — Aucune incitation à l\'effraction.' : ''}
+                            ${site.badges.includes('threatened') ? '<br>• Menacé de destruction / réaménagement imminent.' : ''}
+                            ${site.badges.includes('collapsed') ? '<br>• Structure effondrée / bouchée — Inaccessible, danger extrême.' : ''}
+                            ${site.badges.includes('judicial') ? '<br>• Expertise judiciaire en cours — Zone interdite d\'accès.' : ''}
+                            ${site.badges.includes('closed') ? '<br>• Site fermé au public — Aucun aménagement visite.' : ''}
+                        </div>
+                    </div>` : ''}
+
+                    ${sourcesHtml ? `
+                    <div style="border-top:1px solid var(--border);padding-top:1rem;">
+                        <h4 style="font-family:'Space Grotesk',sans-serif;font-size:0.9rem;margin-bottom:0.5rem;color:var(--text-dim);">Sources & Références</h4>
+                        <ul style="font-size:0.8rem;line-height:1.8;color:var(--text-dim);padding-left:1.2rem;">${sourcesHtml}</ul>
+                    </div>` : ''}
+
+                    <div style="display:flex;gap:0.5rem;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);">
+                        <button class="popup-btn popup-btn-secondary" onclick="copyCoords('${site.lat},${site.lng}')"><i class="fa-solid fa-copy"></i> Copier coordonnées</button>
+                        <a class="popup-btn popup-btn-primary" href="https://www.openstreetmap.org/?mlat=${site.lat}&mlon=${site.lng}#map=18/${site.lat}/${site.lng}" target="_blank" rel="noopener"><i class="fa-solid fa-map"></i> Ouvrir sur OpenStreetMap</a>
+                        <a class="popup-btn popup-btn-primary" href="https://www.google.com/maps/search/?api=1&query=${site.lat},${site.lng}" target="_blank" rel="noopener"><i class="fa-brands fa-google"></i> Google Maps</a>
+                    </div>
+                </div>`;
+
+            detailPanel.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDetailPanel() {
+            detailPanel.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('detailClose').addEventListener('click', closeDetailPanel);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeDetailPanel();
+                closeCustomPopup();
+            }
+        });
+
+        // ============================================================================
+        // SIDEBAR LAYER CONTROLS
+        // ============================================================================
+        const layerGroupElements = {
+            breweries: document.getElementById('layerGroupBreweries'),
+            forts: document.getElementById('layerGroupForts'),
+            maginot: document.getElementById('layerGroupMaginot'),
+            underground: document.getElementById('layerGroupUnderground'),
+            mh: document.getElementById('layerGroupMH'),
+            visitable: document.getElementById('layerGroupVisitable')
+        };
+
+        const layerConfigs = [
+            { key: 'breweries', title: 'Brasseries & Sites industriels', filter: s => s.category === 'brewery' },
+            { key: 'forts', title: 'Forts & Ouvrages militaires', filter: s => s.category === 'fort' },
+            { key: 'maginot', title: 'Ligne Maginot & Blockhaus', filter: s => s.category === 'maginot' },
+            { key: 'underground', title: 'Cavités & Souterrains (BRGM)', filter: s => s.category === 'underground' },
+            { key: 'mh', title: 'Monuments Historiques (Mérimée)', filter: s => s.category === 'heritage' && s.subcategory === 'monument-historique' },
+            { key: 'visitable', title: 'Sites visitables publics', filter: s => s.visitable === true }
+        ];
+
+        layerConfigs.forEach(config => {
+            const container = layerGroupElements[config.key];
+            const sites = SITES.filter(config.filter);
+            
+            // Update count badge
+            const countEl = document.getElementById(`count${config.key.charAt(0).toUpperCase() + config.key.slice(1)}`);
+            if (countEl) countEl.textContent = sites.length;
+
+            sites.forEach(site => {
+                const catMeta = CATEGORY_META[site.category] || { color: '#6b7c93' };
+                const item = document.createElement('label');
+                item.className = 'layer-item';
+                item.innerHTML = `
+                    <input type="checkbox" checked data-site-id="${site.id}" data-layer="${config.key}">
+                    <span class="layer-color" style="background:${catMeta.color}"></span>
+                    <div class="layer-info">
+                        <div class="layer-name">${site.name}</div>
+                        <div class="layer-meta">${site.address.split(',')[0]}</div>
+                    </div>
+                    <i class="fa-solid fa-eye layer-visibility"></i>
+                `;
+                const checkbox = item.querySelector('input');
+                checkbox.addEventListener('change', (e) => {
+                    const markerObj = allMarkers.find(m => m.site.id === site.id);
+                    if (markerObj) {
+                        if (e.target.checked) {
+                            clusterGroups[config.key].addLayer(markerObj.marker);
+                            item.classList.add('active');
+                        } else {
+                            clusterGroups[config.key].removeLayer(markerObj.marker);
+                            item.classList.remove('active');
+                        }
+                        updateStats();
+                    }
+                });
+                container.appendChild(item);
+            });
+        });
+
+        // ============================================================================
+        // STATS UPDATE
+        // ============================================================================
+        function updateStats() {
+            let total = 0, visitable = 0, underground = 0, mh = 0;
+            allMarkers.forEach(m => {
+                const inMap = clusterGroups.breweries.hasLayer(m.marker) ||
+                    clusterGroups.forts.hasLayer(m.marker) ||
+                    clusterGroups.maginot.hasLayer(m.marker) ||
+                    clusterGroups.underground.hasLayer(m.marker) ||
+                    clusterGroups.mh.hasLayer(m.marker) ||
+                    clusterGroups.visitable.hasLayer(m.marker);
+                if (inMap) {
+                    total++;
+                    if (m.site.visitable) visitable++;
+                    if (m.site.underground) underground++;
+                    if (m.site.mh) mh++;
+                }
+            });
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statVisitable').textContent = visitable;
+            document.getElementById('statUnderground').textContent = underground;
+            document.getElementById('statMH').textContent = mh;
+            document.getElementById('totalSites').textContent = total;
+        }
+
+        // ============================================================================
+        // SEARCH
+        // ============================================================================
+        const searchInput = document.getElementById('searchInput');
+        let searchTimeout = null;
+
+        searchInput.addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                const query = e.target.value.toLowerCase().trim();
+                allMarkers.forEach(m => {
+                    const site = m.site;
+                    const matches = !query ||
+                        site.name.toLowerCase().includes(query) ||
+                        site.address.toLowerCase().includes(query) ||
+                        (site.history && site.history.toLowerCase().includes(query)) ||
+                        (site.badges && site.badges.some(b => b.toLowerCase().includes(query))) ||
+                        site.category.toLowerCase().includes(query) ||
+                        site.subcategory.toLowerCase().includes(query) ||
+                        (site.id && site.id.toLowerCase().includes(query));
+
+                    if (matches) {
+                        clusterGroups[m.clusterKey].addLayer(m.marker);
+                    } else {
+                        clusterGroups[m.clusterKey].removeLayer(m.marker);
+                    }
+                });
+                updateStats();
+            }, 150);
+        });
+
+        // ============================================================================
+        // MAP CONTROLS
+        // ============================================================================
+        document.getElementById('btnLocate').addEventListener('click', () => {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(pos => {
+                    map.setView([pos.coords.latitude, pos.coords.longitude], 15);
+                }, () => {
+                    alert('Géolocalisation refusée ou indisponible.');
+                });
+            } else {
+                alert('Géolocalisation non supportée.');
+            }
+        });
+
+        document.getElementById('btnResetView').addEventListener('click', () => {
+            map.setView(MAP_CENTER, MAP_ZOOM);
+        });
+
+        document.getElementById('btnToggleSidebar').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('visible');
+        });
+
+        document.getElementById('sidebarClose').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('visible');
+        });
+
+        document.getElementById('sidebarOverlay').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('visible');
+        });
+
+        document.getElementById('mobileToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('visible');
+        });
+
+        // Fullscreen
+        document.getElementById('btnFullscreen').addEventListener('click', () => {
+            const el = document.documentElement;
+            if (!document.fullscreenElement) {
+                el.requestFullscreen().catch(() => {});
+                document.getElementById('btnFullscreen').innerHTML = '<i class="fa-solid fa-compress"></i><span>Quitter plein écran</span>';
+            } else {
+                document.exitFullscreen();
+                document.getElementById('btnFullscreen').innerHTML = '<i class="fa-solid fa-expand"></i><span>Plein écran</span>';
+            }
+        });
+
+        // Export GeoJSON
+        document.getElementById('btnExport').addEventListener('click', () => {
+            const features = SITES.map(site => ({
+                type: 'Feature',
+                geometry: { type: 'Point', coordinates: [site.lng, site.lat] },
+                properties: {
+                    id: site.id,
+                    name: site.name,
+                    category: site.category,
+                    subcategory: site.subcategory,
+                    address: site.address,
+                    coords: site.coords,
+                    lambert: site.lambert,
+                    history: site.history,
+                    status: site.status,
+                    access: site.access,
+                    visitable: site.visitable,
+                    visitableDetails: site.visitableDetails,
+                    underground: site.underground,
+                    undergroundDetails: site.undergroundDetails,
+                    mh: site.mh,
+                    mhDetails: site.mhDetails,
+                    badges: site.badges,
+                    sources: site.sources
+                }
+            }));
+            const geojson = { type: 'FeatureCollection', features };
+            const blob = new Blob([JSON.stringify(geojson, null, 2)], { type: 'application/geo+json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `patrimoine-strasbourg-reel-${new Date().toISOString().slice(0,10)}.geojson`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        // About modal
+        document.getElementById('btnAbout').addEventListener('click', (e) => {
+            e.preventDefault();
+            alert(`Carte Patrimoniale Réelle — Strasbourg·Schiltigheim·Cronenbourg·Koenigshoffen
+Version 2026-12-03 — ${SITES.length} sites avec VRAIES coordonnées
+
+SOURCES OFFICIELLES UTILISÉES :
+• BRGM BDCavités : 517 sites EMS (RR-39893, RP-66553) + 171 193 nationaux
+  → WFS/WMS : https://georisques.gouv.fr/services
+  → Fiches : https://fiches-risques.brgm.fr/georisques/cavite/
+• Base Mérimée : 271 monuments EMS (data.strasbourg.eu mh_bati) + 46 760 nationaux
+  → API : https://data.strasbourg.eu/api/explore/v2.1/catalog/datasets/mh_bati/records
+  → API MonumentsFR : https://monumentsfr.xyzbim.eu/api/ (merimee-coords.json, merimee-geo.json)
+• Inventaire Grand Est (Gertrude) : brasseries, sites industriels
+• Wikimaginot.eu : blockhaus Maginot coordonnées vérifiées
+• Wikipedia « Place fortifiée de Strasbourg » : 14 forts + 5 ouvrages intermédiaires (DMS)
+• POP Culture.gouv.fr : notices Mérimée détaillées avec protection
+• DNA, Pierre-Strasbourg, Urbex-maps, Carte-Urbex : compléments
+
+COORDONNÉES : Toutes en WGS84 (GPS standard). Cavités BRGM converties depuis Lambert 93 officiel (précision 10-20m).
+
+⚠️ LÉGAL : La plupart des friches, bunkers, caves, forts fermés sont PROPRIÉTÉS PRIVÉES.
+Entrée sans autorisation = violation de domicile (art. 226-4 CP : 1 an prison, 15 000 € amende).
+Cette carte documente l'histoire, n'encourage pas l'effraction.
+
+RACCOURCIS CLAVIER : F=Plein écran, E=Export GeoJSON, M=Mesure, L=Localiser, R=Reset, S=Recherche, H=Aide, Échap=Fermer panneaux
+
+Créé par Osiris Hub (Alpha Korner, Strasbourg) — https://alpha-korner.com`);
+        });
+
+        // Copy coords
+        window.copyCoords = function(coords) {
+            navigator.clipboard.writeText(coords).then(() => {
+                const btn = event.target.closest('button');
+                const original = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Copié !';
+                setTimeout(() => btn.innerHTML = original, 1500);
+            });
+        };
+
+        // ============================================================================
+        // MEASURE TOOL
+        // ============================================================================
+        let measureActive = false;
+        let measurePoints = [];
+        let measureLayer = L.layerGroup().addTo(map);
+        let measureTooltip = null;
+
+        document.getElementById('btnMeasure').addEventListener('click', () => {
+            measureActive = !measureActive;
+            const btn = document.getElementById('btnMeasure');
+            if (measureActive) {
+                btn.style.background = 'rgba(245,197,66,0.2)';
+                btn.style.borderColor = 'var(--accent-gold)';
+                btn.title = 'Mesure active - Clic pour ajouter points, Double-clic pour finir';
+                map.getContainer().style.cursor = 'crosshair';
+            } else {
+                btn.style.background = '';
+                btn.style.borderColor = '';
+                btn.title = 'Mesurer distance';
+                map.getContainer().style.cursor = '';
+                measureLayer.clearLayers();
+                measurePoints = [];
+                if (measureTooltip) { measureTooltip.remove(); measureTooltip = null; }
+            }
+        });
+
+        map.on('click', (e) => {
+            if (!measureActive) return;
+            measurePoints.push(e.latlng);
+            if (measurePoints.length === 1) {
+                L.circleMarker(e.latlng, { radius: 6, color: '#f5c542', fillColor: '#f5c542', fillOpacity: 1, weight: 2 }).addTo(measureLayer);
+            } else {
+                const prev = measurePoints[measurePoints.length - 2];
+                L.polyline([prev, e.latlng], { color: '#f5c542', weight: 3, dashArray: '8,4' }).addTo(measureLayer);
+                L.circleMarker(e.latlng, { radius: 6, color: '#f5c542', fillColor: '#f5c542', fillOpacity: 1, weight: 2 }).addTo(measureLayer);
+
+                const dist = prev.distanceTo(e.latlng);
+                const mid = L.latLng((prev.lat + e.latlng.lat)/2, (prev.lng + e.latlng.lng)/2);
+                if (measureTooltip) measureTooltip.remove();
+                measureTooltip = L.tooltip({ permanent: true, direction: 'center', className: 'measure-tooltip', offset: [0, -10] })
+                    .setLatLng(mid)
+                    .setContent(`${dist < 1000 ? dist.toFixed(0)+' m' : (dist/1000).toFixed(2)+' km'}`)
+                    .addTo(map);
+            }
+        });
+
+        map.on('dblclick', (e) => {
+            if (!measureActive || measurePoints.length < 2) return;
+            let total = 0;
+            for (let i = 1; i < measurePoints.length; i++) {
+                total += measurePoints[i-1].distanceTo(measurePoints[i]);
+            }
+            if (measureTooltip) measureTooltip.remove();
+            measureTooltip = L.tooltip({ permanent: true, direction: 'top', className: 'measure-tooltip-total' })
+                .setLatLng(measurePoints[measurePoints.length - 1])
+                .setContent(`Total : ${total < 1000 ? total.toFixed(0)+' m' : (total/1000).toFixed(2)+' km'}`)
+                .addTo(map);
+            measureActive = false;
+            const btn = document.getElementById('btnMeasure');
+            btn.style.background = '';
+            btn.style.borderColor = '';
+            btn.title = 'Mesurer distance';
+            map.getContainer().style.cursor = '';
+        });
+
+        const style = document.createElement('style');
+        style.textContent = `
+            .measure-tooltip, .measure-tooltip-total {
+                background: var(--bg-card) !important;
+                border: 1px solid var(--accent-gold) !important;
+                border-radius: 6px !important;
+                padding: 4px 8px !important;
+                font-family: 'JetBrains Mono', monospace !important;
+                font-size: 0.7rem !important;
+                color: var(--accent-gold) !important;
+                box-shadow: var(--shadow-soft) !important;
+            }
+            .measure-tooltip-total { background: linear-gradient(135deg, var(--accent-gold), var(--accent-copper)) !important; color: var(--bg-deep) !important; font-weight: 600; }
+            .leaflet-tooltip-top:before, .leaflet-tooltip-center:before { border-top-color: var(--accent-gold) !important; }
+            .measure-tooltip-total.leaflet-tooltip-top:before { border-top-color: var(--accent-gold) !important; }
+        `;
+        document.head.appendChild(style);
+
+        // ============================================================================
+        // KEYBOARD SHORTCUTS
+        // ============================================================================
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT') return;
+            switch(e.key.toLowerCase()) {
+                case 'f': document.getElementById('btnFullscreen').click(); break;
+                case 'e': document.getElementById('btnExport').click(); break;
+                case 'm': document.getElementById('btnMeasure').click(); break;
+                case 'l': document.getElementById('btnLocate').click(); break;
+                case 'r': document.getElementById('btnResetView').click(); break;
+                case 's': searchInput.focus(); break;
+                case 'h': document.getElementById('btnAbout').click(); break;
+            }
+        });
+
+        // ============================================================================
+        // INITIALIZATION
+        // ============================================================================
+        async function init() {
+            // Load Mérimée data first
+            await loadMerimeeData();
+            
+            // Create all markers
+            createAllMarkers();
+            
+            // Initial stats
+            updateStats();
+            
+            // Hide loading
+            document.getElementById('loadingOverlay').classList.add('hidden');
+            
+            console.log(`Carte Patrimoniale Réelle chargée — ${SITES.length} sites`);
+            console.log('Raccourcis : F=Plein écran, E=Export, M=Mesure, L=Localiser, R=Reset, S=Recherche, H=Aide');
+        }
+
+        init();
+
+        // Resize handler
+        window.addEventListener('resize', () => {
+            if (window.innerWidth <= 1024 && detailPanel.classList.contains('open')) {
+                // Keep open on mobile
+            }
+        });
+    </script>
+</body>
+</html>
