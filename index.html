@@ -1,0 +1,403 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Strasbourg Souterrain</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday exploration, night field-work
+   IDEA a 19th-century Festungsplan read by torchlight: ink-dark ground, grès rose and loess ochre
+   PICTURE the live map itself, full screen, every place a glyph, the ring of forts traced
+   COLOUR ground #0f1215, ink #eef0ee, grès rose #e46b5d leads, loess #d9a95b supports, Rhine teal
+   TYPE Archivo Narrow display + IBM Plex Sans text
+   LAYOUT laptop: map full-bleed, floating panel left 400px; phone: map full, draggable bottom sheet */
+.leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer { position: absolute; left: 0; top: 0; } .leaflet-container { overflow: hidden; } .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow { -webkit-user-select: none; -moz-user-select: none; user-select: none; -webkit-user-drag: none; } .leaflet-tile::selection { background: transparent; } .leaflet-safari .leaflet-tile { image-rendering: -webkit-optimize-contrast; } .leaflet-safari .leaflet-tile-container { width: 1600px; height: 1600px; -webkit-transform-origin: 0 0; } .leaflet-marker-icon, .leaflet-marker-shadow { display: block; } .leaflet-container .leaflet-overlay-pane svg { max-width: none !important; max-height: none !important; } .leaflet-container .leaflet-marker-pane img, .leaflet-container .leaflet-shadow-pane img, .leaflet-container .leaflet-tile-pane img, .leaflet-container img.leaflet-image-layer, .leaflet-container .leaflet-tile { max-width: none !important; max-height: none !important; width: auto; padding: 0; } .leaflet-container img.leaflet-tile { mix-blend-mode: plus-lighter; } .leaflet-container.leaflet-touch-zoom { -ms-touch-action: pan-x pan-y; touch-action: pan-x pan-y; } .leaflet-container.leaflet-touch-drag { -ms-touch-action: pinch-zoom; touch-action: none; touch-action: pinch-zoom; } .leaflet-container.leaflet-touch-drag.leaflet-touch-zoom { -ms-touch-action: none; touch-action: none; } .leaflet-container { -webkit-tap-highlight-color: transparent; } .leaflet-container a { -webkit-tap-highlight-color: rgba(51, 181, 229, 0.4); } .leaflet-tile { filter: inherit; visibility: hidden; } .leaflet-tile-loaded { visibility: inherit; } .leaflet-zoom-box { width: 0; height: 0; -moz-box-sizing: border-box; box-sizing: border-box; z-index: 800; } .leaflet-overlay-pane svg { -moz-user-select: none; } .leaflet-pane { z-index: 400; } .leaflet-tile-pane { z-index: 200; } .leaflet-overlay-pane { z-index: 400; } .leaflet-shadow-pane { z-index: 500; } .leaflet-marker-pane { z-index: 600; } .leaflet-tooltip-pane { z-index: 650; } .leaflet-popup-pane { z-index: 700; } .leaflet-map-pane canvas { z-index: 100; } .leaflet-map-pane svg { z-index: 200; } .leaflet-vml-shape { width: 1px; height: 1px; } .leaflet-control { position: relative; z-index: 800; pointer-events: visiblePainted; pointer-events: auto; } .leaflet-top, .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; } .leaflet-top { top: 0; } .leaflet-right { right: 0; } .leaflet-bottom { bottom: 0; } .leaflet-left { left: 0; } .leaflet-control { float: left; clear: both; } .leaflet-right .leaflet-control { float: right; } .leaflet-top .leaflet-control { margin-top: 10px; } .leaflet-bottom .leaflet-control { margin-bottom: 10px; } .leaflet-left .leaflet-control { margin-left: 10px; } .leaflet-right .leaflet-control { margin-right: 10px; } .leaflet-fade-anim .leaflet-popup { opacity: 0; -webkit-transition: opacity 0.2s linear; -moz-transition: opacity 0.2s linear; transition: opacity 0.2s linear; } .leaflet-fade-anim .leaflet-map-pane .leaflet-popup { opacity: 1; } .leaflet-zoom-animated { -webkit-transform-origin: 0 0; -ms-transform-origin: 0 0; transform-origin: 0 0; } svg.leaflet-zoom-animated { will-change: transform; } .leaflet-zoom-anim .leaflet-zoom-animated { -webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1); -moz-transition: -moz-transform 0.25s cubic-bezier(0,0,0.25,1); transition: transform 0.25s cubic-bezier(0,0,0.25,1); } .leaflet-zoom-anim .leaflet-tile, .leaflet-pan-anim .leaflet-tile { -webkit-transition: none; -moz-transition: none; transition: none; } .leaflet-zoom-anim .leaflet-zoom-hide { visibility: hidden; } .leaflet-interactive { cursor: pointer; } .leaflet-grab { cursor: -webkit-grab; cursor: -moz-grab; cursor: grab; } .leaflet-crosshair, .leaflet-crosshair .leaflet-interactive { cursor: crosshair; } .leaflet-popup-pane, .leaflet-control { cursor: auto; } .leaflet-dragging .leaflet-grab, .leaflet-dragging .leaflet-grab .leaflet-interactive, .leaflet-dragging .leaflet-marker-draggable { cursor: move; cursor: -webkit-grabbing; cursor: -moz-grabbing; cursor: grabbing; } .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-image-layer, .leaflet-pane > svg path, .leaflet-tile-container { pointer-events: none; } .leaflet-marker-icon.leaflet-interactive, .leaflet-image-layer.leaflet-interactive, .leaflet-pane > svg path.leaflet-interactive, svg.leaflet-image-layer.leaflet-interactive path { pointer-events: visiblePainted; pointer-events: auto; } .leaflet-container { background: #ddd; outline-offset: 1px; } .leaflet-container a { color: #0078A8; } .leaflet-zoom-box { border: 2px dotted #38f; background: rgba(255,255,255,0.5); } .leaflet-container { font-family: "Helvetica Neue", Arial, Helvetica, sans-serif; font-size: 12px; font-size: 0.75rem; line-height: 1.5; } .leaflet-bar { box-shadow: 0 1px 5px rgba(0,0,0,0.65); border-radius: 4px; } .leaflet-bar a { background-color: #fff; border-bottom: 1px solid #ccc; width: 26px; height: 26px; line-height: 26px; display: block; text-align: center; text-decoration: none; color: black; } .leaflet-bar a, .leaflet-control-layers-toggle { background-position: 50% 50%; background-repeat: no-repeat; display: block; } .leaflet-bar a:hover, .leaflet-bar a:focus { background-color: #f4f4f4; } .leaflet-bar a:first-child { border-top-left-radius: 4px; border-top-right-radius: 4px; } .leaflet-bar a:last-child { border-bottom-left-radius: 4px; border-bottom-right-radius: 4px; border-bottom: none; } .leaflet-bar a.leaflet-disabled { cursor: default; background-color: #f4f4f4; color: #bbb; } .leaflet-touch .leaflet-bar a { width: 30px; height: 30px; line-height: 30px; } .leaflet-touch .leaflet-bar a:first-child { border-top-left-radius: 2px; border-top-right-radius: 2px; } .leaflet-touch .leaflet-bar a:last-child { border-bottom-left-radius: 2px; border-bottom-right-radius: 2px; } .leaflet-control-zoom-in, .leaflet-control-zoom-out { font: bold 18px 'Lucida Console', Monaco, monospace; text-indent: 1px; } .leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out { font-size: 22px; } .leaflet-control-layers { box-shadow: 0 1px 5px rgba(0,0,0,0.4); background: #fff; border-radius: 5px; } .leaflet-touch .leaflet-control-layers-toggle { width: 44px; height: 44px; } .leaflet-control-layers .leaflet-control-layers-list, .leaflet-control-layers-expanded .leaflet-control-layers-toggle { display: none; } .leaflet-control-layers-expanded .leaflet-control-layers-list { display: block; position: relative; } .leaflet-control-layers-expanded { padding: 6px 10px 6px 6px; color: #333; background: #fff; } .leaflet-control-layers-scrollbar { overflow-y: scroll; overflow-x: hidden; padding-right: 5px; } .leaflet-control-layers-selector { margin-top: 2px; position: relative; top: 1px; } .leaflet-control-layers label { display: block; font-size: 13px; font-size: 1.08333em; } .leaflet-control-layers-separator { height: 0; border-top: 1px solid #ddd; margin: 5px -10px 5px -6px; } .leaflet-container .leaflet-control-attribution { background: #fff; background: rgba(255, 255, 255, 0.8); margin: 0; } .leaflet-control-attribution, .leaflet-control-scale-line { padding: 0 5px; color: #333; line-height: 1.4; } .leaflet-control-attribution a { text-decoration: none; } .leaflet-control-attribution a:hover, .leaflet-control-attribution a:focus { text-decoration: underline; } .leaflet-attribution-flag { display: inline !important; vertical-align: baseline !important; width: 1em; height: 0.6669em; } .leaflet-left .leaflet-control-scale { margin-left: 5px; } .leaflet-bottom .leaflet-control-scale { margin-bottom: 5px; } .leaflet-control-scale-line { border: 2px solid #777; border-top: none; line-height: 1.1; padding: 2px 5px 1px; white-space: nowrap; -moz-box-sizing: border-box; box-sizing: border-box; background: rgba(255, 255, 255, 0.8); text-shadow: 1px 1px #fff; } .leaflet-control-scale-line:not(:first-child) { border-top: 2px solid #777; border-bottom: none; margin-top: -2px; } .leaflet-control-scale-line:not(:first-child):not(:last-child) { border-bottom: 2px solid #777; } .leaflet-touch .leaflet-control-attribution, .leaflet-touch .leaflet-control-layers, .leaflet-touch .leaflet-bar { box-shadow: none; } .leaflet-touch .leaflet-control-layers, .leaflet-touch .leaflet-bar { border: 2px solid rgba(0,0,0,0.2); background-clip: padding-box; } .leaflet-popup { position: absolute; text-align: center; margin-bottom: 20px; } .leaflet-popup-content-wrapper { padding: 1px; text-align: left; border-radius: 12px; } .leaflet-popup-content { margin: 13px 24px 13px 20px; line-height: 1.3; font-size: 13px; font-size: 1.08333em; min-height: 1px; } .leaflet-popup-content p { margin: 17px 0; margin: 1.3em 0; } .leaflet-popup-tip-container { width: 40px; height: 20px; position: absolute; left: 50%; margin-top: -1px; margin-left: -20px; overflow: hidden; pointer-events: none; } .leaflet-popup-tip { width: 17px; height: 17px; padding: 1px; margin: -10px auto 0; pointer-events: auto; -webkit-transform: rotate(45deg); -moz-transform: rotate(45deg); -ms-transform: rotate(45deg); transform: rotate(45deg); } .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: white; color: #333; box-shadow: 0 3px 14px rgba(0,0,0,0.4); } .leaflet-container a.leaflet-popup-close-button { position: absolute; top: 0; right: 0; border: none; text-align: center; width: 24px; height: 24px; font: 16px/24px Tahoma, Verdana, sans-serif; color: #757575; text-decoration: none; background: transparent; } .leaflet-container a.leaflet-popup-close-button:hover, .leaflet-container a.leaflet-popup-close-button:focus { color: #585858; } .leaflet-popup-scrolled { overflow: auto; } .leaflet-oldie .leaflet-popup-content-wrapper { -ms-zoom: 1; } .leaflet-oldie .leaflet-popup-tip { width: 24px; margin: 0 auto; -ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)"; filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678); } .leaflet-oldie .leaflet-control-zoom, .leaflet-oldie .leaflet-control-layers, .leaflet-oldie .leaflet-popup-content-wrapper, .leaflet-oldie .leaflet-popup-tip { border: 1px solid #999; } .leaflet-div-icon { background: #fff; border: 1px solid #666; } .leaflet-tooltip { position: absolute; padding: 6px; background-color: #fff; border: 1px solid #fff; border-radius: 3px; color: #222; white-space: nowrap; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,0.4); } .leaflet-tooltip.leaflet-interactive { cursor: pointer; pointer-events: auto; } .leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before, .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { position: absolute; pointer-events: none; border: 6px solid transparent; background: transparent; content: ""; } .leaflet-tooltip-bottom { margin-top: 6px; } .leaflet-tooltip-top { margin-top: -6px; } .leaflet-tooltip-bottom:before, .leaflet-tooltip-top:before { left: 50%; margin-left: -6px; } .leaflet-tooltip-top:before { bottom: 0; margin-bottom: -12px; border-top-color: #fff; } .leaflet-tooltip-bottom:before { top: 0; margin-top: -12px; margin-left: -6px; border-bottom-color: #fff; } .leaflet-tooltip-left { margin-left: -6px; } .leaflet-tooltip-right { margin-left: 6px; } .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { top: 50%; margin-top: -6px; } .leaflet-tooltip-left:before { right: 0; margin-right: -12px; border-left-color: #fff; } .leaflet-tooltip-right:before { left: 0; margin-left: -12px; border-right-color: #fff; } @media print { .leaflet-control { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+:root{color-scheme:dark;--bg:#0f1215;--bg2:#161a1e;--panel:#171b20;--panel2:#1e2329;--line:#2b323a;--ink:#eef0ee;--mute:#9aa4ad;--gres:#e46b5d;--loess:#d9a95b;--water:#1d4f5c;--water2:#2c7383;--land:#13171b;--ok:#55c28a;--warn:#e3b341;--bad:#ef5b5b;--dead:#7b848c;--blue:#6aa7e8}
+:root[data-theme=light]{color-scheme:light;--bg:#ece7df;--bg2:#e3ddd3;--panel:#faf8f4;--panel2:#f1ede6;--line:#d6cfc3;--ink:#1c1a17;--mute:#5f5a52;--gres:#c2463a;--loess:#a8761f;--water:#9fc6d0;--water2:#5c9db0;--land:#f4f0e8;--ok:#1f8a55;--warn:#a67708;--bad:#c42b2b;--dead:#7b7468;--blue:#2f6fb6}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#ece7df;--bg2:#e3ddd3;--panel:#faf8f4;--panel2:#f1ede6;--line:#d6cfc3;--ink:#1c1a17;--mute:#5f5a52;--gres:#c2463a;--loess:#a8761f;--water:#9fc6d0;--water2:#5c9db0;--land:#f4f0e8;--ok:#1f8a55;--warn:#a67708;--bad:#c42b2b;--dead:#7b7468;--blue:#2f6fb6}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--loess)}
+#map{position:fixed;inset:0;background:var(--bg)}
+.leaflet-container{background:var(--bg);font:inherit}
+.leaflet-control-attribution{background:color-mix(in srgb,var(--panel) 80%,transparent)!important;color:var(--mute)!important;font-size:11px}
+.leaflet-control-attribution a{color:var(--mute)}
+.leaflet-control-zoom a{background:var(--panel)!important;color:var(--ink)!important;border-color:var(--line)!important}
+/* commune labels */
+.clab{color:var(--mute);font:600 12px/1 "Archivo Narrow",sans-serif;letter-spacing:.04em;white-space:nowrap;text-shadow:0 0 4px var(--bg),0 0 8px var(--bg);pointer-events:none;transform:translate(-50%,-50%)}
+.clab.big{font-size:15px;color:color-mix(in srgb,var(--ink) 70%,transparent)}
+/* markers */
+.pin{width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;display:grid;place-items:center;background:var(--c);border:2px solid var(--bg);box-shadow:0 2px 6px rgb(0 0 0/.45);transition:transform .2s;animation:pop .45s cubic-bezier(.2,1.6,.4,1) backwards;animation-delay:var(--d)}
+.pin svg{width:16px;height:16px;fill:none;stroke:#111;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pin.disparu{background:var(--bg2);border:2px dashed var(--c)}
+.pin.disparu svg{stroke:var(--c)}
+.pin.interdit::after{content:"";position:absolute;right:-3px;top:-3px;width:10px;height:10px;border-radius:50%;background:var(--bad);border:2px solid var(--bg)}
+.pin.vague{opacity:.82}
+.pin.on{transform:scale(1.35);z-index:9}
+.pin.on::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--c);animation:ring 1.6s ease-out infinite}
+.pin{position:relative}
+.pin.dim{opacity:.12;pointer-events:none;animation:none}
+@keyframes pop{from{transform:scale(0)}}
+@keyframes ring{from{transform:scale(.7);opacity:1}to{transform:scale(1.6);opacity:0}}
+/* top bar */
+.top{position:fixed;z-index:1000;top:calc(env(safe-area-inset-top,0px) + 12px);left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;gap:10px;align-items:center;pointer-events:none}
+.brand{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 14px 8px 10px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgb(0 0 0/.3)}
+.brand svg{width:30px;height:30px;flex:none}
+.brand h1{margin:0;font:700 20px/1 "Archivo Narrow",sans-serif;letter-spacing:-.01em}
+.brand p{margin:2px 0 0;font-size:12px;color:var(--mute);white-space:nowrap}
+.iconbtn{pointer-events:auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 20px rgb(0 0 0/.3)}
+.iconbtn svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round}
+.iconbtn:hover{border-color:var(--loess)}
+.spacer{flex:1}
+/* sheet */
+.sheet{position:fixed;z-index:1001;left:0;right:0;bottom:0;height:92svh;background:var(--panel);border-radius:20px 20px 0 0;border:1px solid var(--line);border-bottom:0;box-shadow:0 -10px 40px rgb(0 0 0/.45);display:flex;flex-direction:column;transform:translateY(calc(92svh - var(--peek,168px)));transition:transform .42s cubic-bezier(.2,.9,.25,1);will-change:transform;touch-action:none}
+.sheet.drag{transition:none}
+.grab{flex:none;padding:10px 0 4px;display:grid;place-items:center;cursor:grab}
+.grab i{width:44px;height:5px;border-radius:3px;background:var(--line)}
+.sh-head{flex:none;padding:4px max(16px,env(safe-area-inset-left,0px)) 10px}
+.sh-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 max(16px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px));touch-action:pan-y}
+.search{display:flex;gap:8px}
+.search label{flex:1;position:relative}
+.search input{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);padding:0 12px 0 38px;font-size:16px}
+.search input:focus{outline:2px solid var(--loess);outline-offset:-1px}
+.search svg{position:absolute;left:12px;top:13px;width:18px;height:18px;stroke:var(--mute);fill:none;stroke-width:2}
+.fbtn{height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);cursor:pointer;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.fbtn b{background:var(--gres);color:#fff;border-radius:9px;font-size:12px;padding:0 6px;line-height:18px}
+.fbtn[aria-expanded=true]{border-color:var(--loess)}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 8px;border-radius:17px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:13px;white-space:nowrap;transition:background .2s,border-color .2s}
+.chip i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed=false]{opacity:.45}
+.chip[aria-pressed=false] i{background:transparent;border:2px solid var(--c)}
+.chip:hover{border-color:var(--c,var(--loess))}
+.filters{display:grid;gap:10px;padding:12px 0 4px}
+.filters[hidden]{display:none}
+.frow{display:grid;gap:6px}
+.frow>span{font-size:12px;color:var(--mute)}
+.frow .opts{display:flex;flex-wrap:wrap;gap:6px}
+.frow select{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);padding:0 10px;font-size:16px}
+.reset{justify-self:start;background:none;border:0;color:var(--loess);cursor:pointer;padding:4px 0;text-decoration:underline}
+.count{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0 4px;font-size:13px;color:var(--mute)}
+.count strong{font:700 22px/1 "Archivo Narrow",sans-serif;color:var(--ink);margin-right:4px}
+.accbar{display:flex;height:6px;border-radius:3px;overflow:hidden;margin:6px 0 2px;gap:2px}
+.accbar span{background:var(--c);transition:flex .4s}
+/* list */
+.list{list-style:none;margin:0;padding:0}
+.item{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:10px}
+.item:hover,.item:focus-visible{background:var(--panel2);outline:none}
+.ic{width:34px;height:34px;border-radius:50%;background:var(--c);display:grid;place-items:center;flex:none}
+.ic svg{width:17px;height:17px;fill:none;stroke:#111;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic.disparu{background:transparent;border:2px dashed var(--c)}
+.ic.disparu svg{stroke:var(--c)}
+.item h3{margin:0;font:600 15px/1.25 "IBM Plex Sans",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item p{margin:2px 0 0;font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);white-space:nowrap}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.empty{padding:28px 6px;color:var(--mute);text-align:center}
+/* detail */
+.det{animation:slide .35s ease}
+@keyframes slide{from{opacity:0;transform:translateX(18px)}}
+.back{display:inline-flex;gap:6px;align-items:center;background:none;border:0;color:var(--mute);cursor:pointer;padding:6px 0;font-size:14px}
+.back svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.dhead{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:start;margin-top:4px}
+.dhead .ic{width:52px;height:52px}
+.dhead .ic svg{width:26px;height:26px}
+.det h2{margin:0;font:700 clamp(26px,5vw,32px)/1.05 "Archivo Narrow",sans-serif;letter-spacing:-.02em}
+.det .alias{margin:4px 0 0;color:var(--mute);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.tag{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.access{border-radius:14px;padding:12px 14px;background:color-mix(in srgb,var(--c) 13%,var(--panel));border:1px solid color-mix(in srgb,var(--c) 40%,transparent);margin:6px 0 14px}
+.access strong{display:flex;gap:8px;align-items:center;color:var(--c);font-size:15px}
+.access p{margin:4px 0 0;font-size:14px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 14px}
+.facts div{background:var(--panel);padding:10px 12px}
+.facts dt{font-size:12px;color:var(--mute)}
+.facts dd{margin:2px 0 0;font-weight:500;font-size:14px}
+.sec{margin:16px 0 0}
+.sec h4{margin:0 0 4px;font:600 13px/1.2 "IBM Plex Sans",sans-serif;color:var(--loess)}
+.sec p{margin:0;font-size:15px;line-height:1.6}
+.dim{font-family:"IBM Plex Mono",monospace;font-size:13.5px!important;background:var(--bg2);border-radius:10px;padding:10px 12px}
+.danger{color:var(--bad)}
+.coords{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.coords code{font:500 13px "IBM Plex Mono",monospace;background:var(--bg2);padding:6px 10px;border-radius:8px}
+.lbtn{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);cursor:pointer;font-size:13px;text-decoration:none;color:var(--ink)}
+.lbtn:hover{border-color:var(--loess)}
+.src{margin:6px 0 0;padding:0;list-style:none;font-size:13.5px}
+.src li{padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.verify{font-size:13px;color:var(--warn);margin-top:6px}
+.near{display:grid;gap:6px;margin-top:6px}
+.near button{display:flex;justify-content:space-between;gap:10px;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);cursor:pointer}
+.near button span:last-child{color:var(--mute);white-space:nowrap;font-size:13px}
+.legal{margin-top:22px;font-size:12.5px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
+/* modal */
+.modal{position:fixed;inset:0;z-index:2000;background:rgb(5 7 9/.72);display:grid;place-items:center;padding:16px;animation:fade .3s}
+.modal[hidden]{display:none}
+@keyframes fade{from{opacity:0}}
+.mbox{max-width:540px;width:100%;max-height:88svh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 22px 18px}
+.mbox h2{margin:0 0 8px;font:700 28px/1.05 "Archivo Narrow",sans-serif}
+.mbox p,.mbox li{font-size:14.5px}
+.mbox ul{padding-left:18px;margin:8px 0}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:6px 14px;margin:10px 0}
+.legend div{display:flex;gap:8px;align-items:center;font-size:13.5px}
+.primary{margin-top:14px;width:100%;height:48px;border-radius:12px;border:0;background:var(--gres);color:#fff;font-weight:600;font-size:16px;cursor:pointer}
+.primary:hover{filter:brightness(1.08)}
+/* desktop panel */
+@media (min-width:900px){
+.sheet{left:max(16px,env(safe-area-inset-left,0px));right:auto;top:84px;bottom:16px;height:auto;width:410px;border-radius:18px;border:1px solid var(--line);transform:none;transition:transform .4s cubic-bezier(.2,.9,.25,1),opacity .3s}
+.sheet.closed{transform:translateX(calc(-100% - 24px));opacity:.0}
+.grab{display:none}
+.sh-head{padding-top:16px}
+.top .tgl{display:grid}
+}
+@media (max-width:899px){.top .tgl{display:none}}
+@media (max-width:420px){.brand p{display:none}.brand h1{font-size:18px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div id="map" role="application" aria-label="Carte des lieux"></div>
+
+<div class="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l12 7v14l-12 7L4 23V9z" fill="var(--gres)"/><path d="M10 21v-6a6 6 0 0 1 12 0v6" fill="none" stroke="#111" stroke-width="2.4"/><path d="M8 21h16" stroke="#111" stroke-width="2.4"/></svg>
+    <div><h1>Strasbourg Souterrain</h1><p id="sub">Forts, abris, caves et friches de l’Eurométropole</p></div>
+  </div>
+  <span class="spacer"></span>
+  <button class="iconbtn tgl" id="tgl" aria-label="Afficher ou masquer le panneau"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <button class="iconbtn" id="infoBtn" aria-label="Légende et avertissement"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+</div>
+
+<section class="sheet" id="sheet" aria-label="Lieux">
+  <div class="grab" id="grab" aria-hidden="true"><i></i></div>
+  <div class="sh-head" id="head">
+    <div class="search">
+      <label><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Fort, cave, brasserie, rue…" autocomplete="off" aria-label="Rechercher un lieu"></label>
+      <button class="fbtn" id="fbtn" aria-expanded="false" aria-controls="filters">Filtres <b id="fcount" hidden>0</b></button>
+    </div>
+    <div class="cats" id="cats" role="group" aria-label="Catégories"></div>
+    <div class="filters" id="filters" hidden>
+      <div class="frow"><span>Accès</span><div class="opts" id="fAcc"></div></div>
+      <div class="frow"><span>Époque</span><div class="opts" id="fEp"></div></div>
+      <div class="frow"><span>Commune</span><select id="fCom"><option value="">Toutes les communes</option></select></div>
+      <button class="reset" id="reset">Réinitialiser les filtres</button>
+    </div>
+  </div>
+  <div class="sh-body" id="body"></div>
+</section>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="mbox">
+    <h2 id="mt">Avant d’explorer</h2>
+    <p>Cette carte est un <strong>référentiel historique</strong> : elle recense des lieux et indique, pour chacun, s’ils se visitent, se voient de l’extérieur, sont fermés ou interdits. Elle n’invite pas à entrer où que ce soit.</p>
+    <ul>
+      <li>Entrer sans autorisation dans une propriété privée ou un terrain militaire est interdit (Code pénal, notamment art. 226-4 pour le domicile et art. 413-5 pour les terrains militaires).</li>
+      <li>Caves à bière et galeries de la terrasse de loess (Schiltigheim, Bischheim, Cronenbourg) : effondrements documentés par le BRGM.</li>
+      <li>Les adresses de lieux urbex non publiées par les sources sont placées au centre de la commune, signalées « commune ».</li>
+    </ul>
+    <div class="legend" id="legend"></div>
+    <p style="font-size:13px;color:var(--mute)">Précision du point : <b>exacte</b> (GPS de la source), <b>approx.</b> (adresse connue, ±200 m), <b>zone</b> (±1 km), <b>commune</b> (adresse non publiée). Les chiffres non sourcés sont notés « Inconnu ».</p>
+    <button class="primary" id="ok">J’ai compris, voir la carte</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const CAT={
+ fort:{l:'Forts & ouvrages',c:'#e46b5d',g:'<path d="M4 20V9l3 2 3-4 2 3 2-3 3 4 3-2v11z"/><path d="M10 20v-4h4v4"/>'},
+ bunker:{l:'Bunkers & Maginot',c:'#9fb3c8',g:'<path d="M3 17h18M5 17v-5a7 4 0 0 1 14 0v5"/><path d="M9 12h6"/>'},
+ abri:{l:'Abris antiaériens',c:'#f2b84b',g:'<path d="M12 3l8 4v5c0 5-4 8-8 9-4-1-8-4-8-9V7z"/><path d="M9 12h6M12 9v6"/>'},
+ sous:{l:'Souterrains & galeries',c:'#c99a6b',g:'<path d="M4 20v-7a8 8 0 0 1 16 0v7"/><path d="M8 20v-6a4 4 0 0 1 8 0v6"/>'},
+ brass:{l:'Brasseries & caves',c:'#a8cf62',g:'<path d="M7 7h9v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2M7 4h9v3H7z"/>'},
+ rempart:{l:'Remparts & patrimoine',c:'#c7a0f0',g:'<path d="M4 20V8h3v3h3V8h4v3h3V8h3v12z"/><path d="M10 20v-4a2 2 0 0 1 4 0v4"/>'},
+ friche:{l:'Friches & bâtiments',c:'#5ec4bd',g:'<path d="M3 20h18M5 20V10l5-3v13M10 20V6l9 4v10"/><path d="M13 13h3M13 16h3"/>'}
+};
+const ACC={
+ visite:{l:'Visite possible',c:'var(--ok)',t:'Visites guidées, musée ou ouverture au public.'},
+ libre:{l:'Accès libre',c:'#5fb8d9',t:'Espace public ou parc, en accès libre.'},
+ reconv:{l:'Reconverti',c:'var(--blue)',t:'Réhabilité, autre usage aujourd’hui.'},
+ ext:{l:'Vue extérieure',c:'var(--warn)',t:'Visible de l’extérieur, intérieur non ouvert.'},
+ ferme:{l:'Fermé / privé',c:'#e8894a',t:'Fermé au public ou propriété privée.'},
+ interdit:{l:'Interdit / dangereux',c:'var(--bad)',t:'Entrée interdite : militaire, privé, chantier ou risque d’effondrement.'},
+ disparu:{l:'Disparu / comblé',c:'var(--dead)',t:'Démoli, comblé ou détruit : il ne reste que l’histoire.'}
+};
+const EP={moy:'Antiquité & Moyen Âge',mod:'XVIe–XVIIIe s.',xix:'1800–1913',gm:'1914–1945',rec:'Après 1945'};
+const PR={exacte:'exacte',approx:'approx. ±200 m',zone:'zone ±1 km',commune:'centre de commune'};
+const PRm={exacte:40,approx:200,zone:900,commune:1600};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const icon=(cat,cls='')=>`<span class="ic ${cls}" style="--c:${CAT[cat].c}"><svg viewBox="0 0 24 24">${CAT[cat].g}</svg></span>`;
+const fmt=n=>n.toFixed(5).replace('.',',');
+let st;try{st=JSON.parse(localStorage.getItem('sbgsout')||'{}')}catch(e){st={}}
+const save=()=>{try{localStorage.setItem('sbgsout',JSON.stringify(st))}catch(e){}};
+
+const P=PLACES.map((p,i)=>({...p,id:slug(p.n),i}));
+const ids={};P.forEach(p=>{if(ids[p.id])p.id+='-'+p.i;ids[p.id]=1});
+const F={cats:new Set(Object.keys(CAT)),acc:new Set(),ep:new Set(),com:'',q:''};
+let sel=null,map,markers={},halo=null;
+
+/* ---------- map ---------- */
+map=L.map('map',{zoomControl:false,attributionControl:true,minZoom:9,maxZoom:18,zoomSnap:.5,preferCanvas:false}).setView([48.592,7.735],12);
+L.control.zoom({position:'bottomright'}).addTo(map);
+map.attributionControl.setPrefix(false).addAttribution('Fond schématique : contours communaux (france-geojson) · Rhin et Ill (Natural Earth)');
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+fetch('base.json').then(r=>r.json()).then(B=>{
+  const core=new Set(['Strasbourg','Schiltigheim','Bischheim','Hœnheim','Mundolsheim','Oberhausbergen','Illkirch-Graffenstaden','Reichstett','Souffelweyersheim','Niederhausbergen','Mittelhausbergen','Wolfisheim','Lingolsheim','Ostwald','Eckbolsheim','Holtzheim','Geispolsheim','Wantzenau','Vendenheim','Lampertheim']);
+  const land=L.layerGroup().addTo(map),labs=L.layerGroup();
+  window.CENT={};
+  B.c.forEach(([n,rings])=>{
+    const ll=rings.map(r=>r.map(([x,y])=>[y,x]));
+    L.polygon(ll,{color:css('--line'),weight:core.has(n)?1.2:.6,fillColor:n==='Strasbourg'?css('--bg2'):css('--land'),fillOpacity:1,interactive:false}).addTo(land);
+    let big=rings.reduce((a,b)=>b.length>a.length?b:a),sx=0,sy=0;big.forEach(([x,y])=>{sx+=x;sy+=y});
+    const c=[sy/big.length,sx/big.length];CENT[n]=c;
+    L.marker(c,{icon:L.divIcon({className:'',html:`<div class="clab ${n==='Strasbourg'?'big':''}">${esc(n)}</div>`,iconSize:[0,0]}),interactive:false,keyboard:false}).addTo(core.has(n)?land:labs);
+  });
+  B.r.forEach(([n,l])=>{const ll=l.map(([x,y])=>[y,x]);const R=n!=='Ill';
+    L.polyline(ll,{color:css('--water'),weight:R?16:4,opacity:.9,interactive:false,lineCap:'round'}).addTo(land);
+    L.polyline(ll,{color:css('--water2'),weight:R?2:1.2,opacity:.8,interactive:false,dashArray:R?'':'4 6'}).addTo(land)});
+  L.marker([48.556,7.83],{icon:L.divIcon({className:'',html:'<div class="clab big">Kehl (DE)</div>',iconSize:[0,0]}),interactive:false}).addTo(land);
+  L.marker([48.6,7.815],{icon:L.divIcon({className:'',html:'<div class="clab" style="color:var(--water2);font-style:italic">Rhin</div>',iconSize:[0,0]}),interactive:false}).addTo(land);
+  const tog=()=>{map.getZoom()>=11.5?labs.addTo(map):labs.remove()};map.on('zoomend',tog);tog();
+  /* ring of forts */
+  const ring=['Fort Ney','Ouvrage Ney-Rapp','Fort Rapp','Fort Desaix','Fort Ducrot','Fort Foch','Fort Frère','Ouvrage Frère-Kléber','Fort Kléber','Fort Joffre','Ouvrage Joffre-Lefebvre','Fort Lefebvre','Fort Uhrich','Ouvrage Uhrich-Hoche','Fort Hoche','Fort Kirchbach','Fort Bose','Fort Blumenthal','Ouvrage Neuf-Empert','Fort Ney'].map(n=>P.find(p=>p.n===n)?.ll).filter(Boolean);
+  L.polyline(ring,{color:css('--gres'),weight:1.5,opacity:.55,dashArray:'2 7',interactive:false,smoothFactor:1}).addTo(land);
+  placeAll();
+}).catch(()=>{placeAll()});
+
+function placeAll(){
+  const per={};
+  P.forEach(p=>{
+    if(!p.ll){const c=(window.CENT||{})[p.com]||[48.58,7.75];const k=per[p.com]=(per[p.com]||0)+1;const a=k*2.4;p.ll=[c[0]+Math.sin(a)*.0035*Math.ceil(k/3),c[1]+Math.cos(a)*.005*Math.ceil(k/3)]}
+    const cls=['pin',p.acc==='disparu'?'disparu':'',p.acc==='interdit'?'interdit':'',(p.pr==='zone'||p.pr==='commune')?'vague':''].join(' ');
+    const m=L.marker(p.ll,{icon:L.divIcon({className:'',html:`<div class="${cls}" style="--c:${CAT[p.cat].c};--d:${(p.i%40)*18}ms" data-id="${p.id}"><svg viewBox="0 0 24 24">${CAT[p.cat].g}</svg></div>`,iconSize:[0,0]}),title:p.n,riseOnHover:true,keyboard:true}).addTo(map);
+    m.on('click',()=>open(p.id,true));markers[p.id]=m;
+  });
+  route();render();
+}
+const pinEl=id=>markers[id]?.getElement()?.querySelector('.pin');
+
+/* ---------- filters ---------- */
+const $=s=>document.querySelector(s);
+$('#cats').innerHTML=Object.entries(CAT).map(([k,v])=>`<button class="chip" data-k="${k}" aria-pressed="true" style="--c:${v.c}"><i></i>${v.l} <span data-n="${k}"></span></button>`).join('');
+$('#fAcc').innerHTML=Object.entries(ACC).map(([k,v])=>`<button class="chip" data-a="${k}" aria-pressed="false" style="--c:${v.c}"><i></i>${v.l}</button>`).join('');
+$('#fEp').innerHTML=Object.entries(EP).map(([k,v])=>`<button class="chip" data-e="${k}" aria-pressed="false" style="--c:var(--loess)"><i></i>${v}</button>`).join('');
+[...new Set(P.map(p=>p.com))].sort((a,b)=>a.localeCompare(b,'fr')).forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c==='Wantzenau'?'La Wantzenau':c;$('#fCom').append(o)});
+$('#legend').innerHTML=Object.values(ACC).map(v=>`<div><span class="badge" style="--c:${v.c}">${v.l}</span></div>`).join('');
+
+$('#cats').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;
+  if(F.cats.size===Object.keys(CAT).length){F.cats=new Set([k])}else if(F.cats.has(k)){F.cats.delete(k);if(!F.cats.size)F.cats=new Set(Object.keys(CAT))}else F.cats.add(k);
+  sync();};
+$('#fAcc').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.a;F.acc.has(k)?F.acc.delete(k):F.acc.add(k);sync()};
+$('#fEp').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.e;F.ep.has(k)?F.ep.delete(k):F.ep.add(k);sync()};
+$('#fCom').onchange=e=>{F.com=e.target.value;sync(true)};
+$('#q').oninput=e=>{F.q=e.target.value;if(sel)close(false);sync()};
+$('#reset').onclick=()=>{F.cats=new Set(Object.keys(CAT));F.acc.clear();F.ep.clear();F.com='';F.q='';$('#q').value='';$('#fCom').value='';sync()};
+$('#fbtn').onclick=()=>{const f=$('#filters');f.hidden=!f.hidden;$('#fbtn').setAttribute('aria-expanded',!f.hidden);if(!f.hidden&&!desk())snap('full')};
+
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function match(p){
+  if(!F.cats.has(p.cat))return false;if(F.acc.size&&!F.acc.has(p.acc))return false;if(F.ep.size&&!F.ep.has(p.ep))return false;if(F.com&&p.com!==F.com)return false;
+  if(F.q){const t=norm(F.q);return norm([p.n,p.a,p.com,p.ad,p.h,p.d].join(' ')).includes(t)}return true}
+function sync(fit){
+  document.querySelectorAll('#cats .chip').forEach(b=>b.setAttribute('aria-pressed',F.cats.has(b.dataset.k)));
+  document.querySelectorAll('#fAcc .chip').forEach(b=>b.setAttribute('aria-pressed',F.acc.has(b.dataset.a)));
+  document.querySelectorAll('#fEp .chip').forEach(b=>b.setAttribute('aria-pressed',F.ep.has(b.dataset.e)));
+  const n=F.acc.size+F.ep.size+(F.com?1:0)+(F.cats.size<7?1:0);$('#fcount').hidden=!n;$('#fcount').textContent=n;
+  render();
+  if(fit){const v=P.filter(match);if(v.length)map.flyToBounds(L.latLngBounds(v.map(p=>p.ll)).pad(.25),{duration:.8,paddingTopLeft:desk()?[430,80]:[0,60],paddingBottomRight:desk()?[0,0]:[0,200],maxZoom:15})}
+}
+
+/* ---------- render list ---------- */
+function render(){
+  const v=P.filter(match);
+  Object.keys(CAT).forEach(k=>{const el=document.querySelector(`[data-n="${k}"]`);if(el)el.textContent=P.filter(p=>p.cat===k).length});
+  P.forEach(p=>{const el=pinEl(p.id);if(el)el.classList.toggle('dim',!match(p))});
+  if(sel)return;
+  const byA=Object.keys(ACC).map(k=>[k,v.filter(p=>p.acc===k).length]).filter(x=>x[1]);
+  $('#body').innerHTML=`<div class="count"><span><strong>${v.length}</strong>lieu${v.length>1?'x':''} sur ${P.length}</span><span>${v.filter(p=>p.acc==='visite'||p.acc==='libre').length} ouverts au public</span></div>
+  <div class="accbar" aria-hidden="true">${byA.map(([k,n])=>`<span style="flex:${n};--c:${ACC[k].c}" title="${ACC[k].l} : ${n}"></span>`).join('')}</div>
+  ${v.length?`<ul class="list">${v.map(p=>`<li class="item" tabindex="0" data-id="${p.id}">${icon(p.cat,p.acc==='disparu'?'disparu':'')}<div><h3>${esc(p.n)}</h3><p>${esc(p.com==='Wantzenau'?'La Wantzenau':p.com)} · ${esc(p.d)}</p></div><span class="badge" style="--c:${ACC[p.acc].c}">${ACC[p.acc].l}</span></li>`).join('')}</ul>`:`<p class="empty">Aucun lieu ne correspond. <button class="reset" onclick="document.getElementById('reset').click()">Réinitialiser</button></p>`}
+  <p class="legal">Référentiel historique à but informatif. L’entrée sans autorisation dans une propriété privée ou un terrain militaire est interdite. Les états décrits datent des sources citées et peuvent avoir changé.</p>`;
+}
+$('#body').addEventListener('click',e=>{const it=e.target.closest('.item');if(it)open(it.dataset.id,true);const nb=e.target.closest('[data-go]');if(nb)open(nb.dataset.go,true)});
+$('#body').addEventListener('keydown',e=>{if(e.key==='Enter'){const it=e.target.closest('.item');if(it)open(it.dataset.id,true)}});
+
+/* ---------- detail ---------- */
+const dist=(a,b)=>{const R=6371,t=Math.PI/180,dl=(b[0]-a[0])*t,dg=(b[1]-a[1])*t;const x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+function open(id,fly){
+  const p=P.find(x=>x.id===id);if(!p)return;
+  if(sel)pinEl(sel)?.classList.remove('on');sel=id;pinEl(id)?.classList.add('on');
+  if(halo)halo.remove();halo=L.circle(p.ll,{radius:PRm[p.pr],color:CAT[p.cat].c,weight:1.5,dashArray:'4 5',fillOpacity:.08,interactive:false}).addTo(map);
+  const a=ACC[p.acc],c=CAT[p.cat];
+  const near=P.filter(x=>x.id!==id).map(x=>[x,dist(p.ll,x.ll)]).sort((x,y)=>x[1]-y[1]).slice(0,4);
+  const osm=`https://www.openstreetmap.org/?mlat=${p.ll[0].toFixed(5)}&mlon=${p.ll[1].toFixed(5)}#map=17/${p.ll[0].toFixed(5)}/${p.ll[1].toFixed(5)}`;
+  $('#body').innerHTML=`<article class="det">
+   <button class="back" id="back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Tous les lieux</button>
+   <div class="dhead">${icon(p.cat,p.acc==='disparu'?'disparu':'')}<div><h2>${esc(p.n)}</h2>${p.a?`<p class="alias">${esc(p.a)}</p>`:''}</div></div>
+   <div class="tags"><span class="tag" style="color:${c.c};border-color:${c.c}">${c.l}</span><span class="tag">${EP[p.ep]}</span><span class="tag">${esc(p.com==='Wantzenau'?'La Wantzenau':p.com)}</span></div>
+   <div class="access" style="--c:${a.c}"><strong><span class="badge" style="--c:${a.c}">${a.l}</span></strong><p>${esc(p.accd&&p.accd!=='—'?p.accd:a.t)}</p></div>
+   <dl class="facts"><div><dt>Dates</dt><dd>${esc(p.d)}</dd></div><div><dt>État</dt><dd>${esc(p.etat)}</dd></div>${p.ad?`<div><dt>Adresse</dt><dd>${esc(p.ad)}</dd></div>`:''}<div><dt>Dangers</dt><dd class="${p.dg&&p.dg!=='—'?'danger':''}">${esc(p.dg&&p.dg!=='—'?p.dg:'Aucun signalé')}</dd></div></dl>
+   <div class="sec"><h4>Histoire</h4><p>${esc(p.h)}</p></div>
+   <div class="sec"><h4>Dimensions et chiffres</h4><p class="dim">${esc(p.dim)}</p></div>
+   <div class="sec"><h4>Position</h4><div class="coords"><code>${fmt(p.ll[0])} N, ${fmt(p.ll[1])} E</code><span class="tag">Précision : ${PR[p.pr]}</span></div>
+   <div class="coords"><a class="lbtn" href="${osm}" target="_blank" rel="noopener">Ouvrir dans OpenStreetMap</a><button class="lbtn" id="cp">Copier les coordonnées</button><button class="lbtn" id="zm">Centrer</button></div></div>
+   <div class="sec"><h4>Sources</h4>${p.src.length?`<ul class="src">${p.src.map(k=>`<li><a href="${esc(S[k][1])}" target="_blank" rel="noopener">${esc(S[k][0])}</a></li>`).join('')}</ul>`:''}${p.v?'<p class="verify">Fiche issue de connaissances générales, non recoupée par une source lue : à vérifier.</p>':''}</div>
+   <div class="sec"><h4>À proximité</h4><div class="near">${near.map(([x,d])=>`<button data-go="${x.id}"><span>${esc(x.n)}</span><span>${d<1?Math.round(d*1000)+' m':d.toFixed(1).replace('.',',')+' km'}</span></button>`).join('')}</div></div>
+   <p class="legal">Ne pénétrez jamais sans autorisation dans une propriété privée, un chantier ou un terrain militaire. Les galeries souterraines peuvent s’effondrer sans signe avant-coureur.</p>
+  </article>`;
+  $('#body').scrollTop=0;
+  $('#back').onclick=()=>close(true);
+  $('#zm').onclick=()=>flyTo(p);
+  $('#cp').onclick=e=>{const t=`${p.ll[0].toFixed(5)}, ${p.ll[1].toFixed(5)}`;navigator.clipboard?.writeText(t).then(()=>{e.target.textContent='Copié'},()=>{e.target.textContent=t})};
+  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+  if(desk()){$('#sheet').classList.remove('closed')}else if(cur==='peek')snap('half');
+  if(fly)flyTo(p);
+}
+function flyTo(p){
+  const z=Math.max(map.getZoom(),p.pr==='commune'?13:15);
+  const pt=map.project(p.ll,z);
+  if(desk())pt.x-=200;else pt.y+=innerHeight*.22;
+  map.flyTo(map.unproject(pt,z),z,{duration:.9});
+}
+function close(keep){
+  if(sel)pinEl(sel)?.classList.remove('on');sel=null;if(halo){halo.remove();halo=null}
+  history.replaceState(null,'',location.pathname+location.search);render();
+}
+function route(){const h=decodeURIComponent(location.hash.slice(1));if(h&&P.some(p=>p.id===h))open(h,true)}
+addEventListener('hashchange',route);
+
+/* ---------- sheet drag (mobile) ---------- */
+const sh=$('#sheet');const desk=()=>matchMedia('(min-width:900px)').matches;
+let cur='peek';
+const H=()=>sh.getBoundingClientRect().height;
+const pos={peek:()=>H()-168,half:()=>H()-innerHeight*.52,full:()=>0};
+function snap(s){cur=s;if(desk()){sh.style.transform='';return}sh.style.transform=`translateY(${pos[s]()}px)`}
+let y0=null,t0=0,base=0,moved=false;
+function down(e){if(desk())return;const inBody=e.target.closest('#body');if(inBody&&($('#body').scrollTop>0||cur!=='full')&&cur==='full')return;
+  if(e.target.closest('input,select,button:not(.grab),a,.chip'))return;
+  y0=e.clientY;t0=performance.now();base=new DOMMatrix(getComputedStyle(sh).transform).m42;moved=false;sh.classList.add('drag')}
+function move(e){if(y0===null)return;const dy=e.clientY-y0;if(Math.abs(dy)>6)moved=true;if(!moved)return;e.preventDefault();sh.style.transform=`translateY(${Math.max(0,base+dy)}px)`}
+function up(e){if(y0===null)return;sh.classList.remove('drag');const dy=e.clientY-y0,v=dy/(performance.now()-t0);y0=null;
+  if(!moved){if(e.target.closest('.grab'))snap(cur==='peek'?'half':cur==='half'?'full':'peek');else snap(cur);return}
+  const y=base+dy;const order=['full','half','peek'];
+  if(Math.abs(v)>.5){const i=order.indexOf(cur);snap(order[Math.max(0,Math.min(2,i+(v>0?1:-1)))]);return}
+  let best='peek',bd=1e9;order.forEach(k=>{const d=Math.abs(pos[k]()-y);if(d<bd){bd=d;best=k}});snap(best)}
+sh.addEventListener('pointerdown',down);addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up);
+$('#q').addEventListener('focus',()=>{if(!desk()&&cur==='peek')snap('half')});
+addEventListener('resize',()=>snap(cur));
+$('#tgl').onclick=()=>sh.classList.toggle('closed');
+map.on('click',()=>{if(!desk()&&cur!=='peek')snap('peek')});
+snap('peek');
+
+/* ---------- modal ---------- */
+const md=$('#modal');$('#infoBtn').onclick=()=>{md.hidden=false};$('#ok').onclick=()=>{md.hidden=true;st.seen=1;save()};
+md.onclick=e=>{if(e.target===md)md.hidden=true};
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!md.hidden)md.hidden=true;else if(sel)close(true)}});
+if(!st.seen)md.hidden=false;
+}
+</script>
+
+</body></html>
